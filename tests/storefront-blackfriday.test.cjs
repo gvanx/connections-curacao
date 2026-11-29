@@ -53,10 +53,10 @@ async function boot(hash = '#blackfriday', suppliedProducts) {
   return { element, pills, location, windowEvents, flushSearch() { searchDebounce?.(); } };
 }
 
-test('Black Friday deep link selects only explicitly tagged offers with checkout enabled for authorized aircos', async () => {
+test('Cyber Monday deep link selects only explicitly tagged offers with checkout enabled for authorized aircos', async () => {
   const h = await boot();
   const html = h.element('#product-results').innerHTML;
-  assert.match(html, /Black Friday · 2 results/);
+  assert.match(html, /Cyber Monday · 2 results/);
   assert.match(html, /Campaign tablet/);
   assert.match(html, /Campaign airco/);
   assert.doesNotMatch(html, /Ordinary phone|Mistagged phone/);
@@ -64,7 +64,7 @@ test('Black Friday deep link selects only explicitly tagged offers with checkout
   assert.match(html, /data-product-price="444"/);
   assert.doesNotMatch(html, /Ask availability/);
   assert.equal(h.pills[1].attributes['aria-pressed'], 'true');
-  assert.match(h.element('#product-toolbar').innerHTML, /Black Friday <span class="pf-pill-total">2<\/span>/);
+  assert.match(h.element('#product-toolbar').innerHTML, /Cyber Monday <span class="pf-pill-total">2<\/span>/);
 });
 
 test('catalog and featured cards display the clean airco catalog image', async () => {
@@ -76,7 +76,7 @@ test('catalog and featured cards display the clean airco catalog image', async (
   }
 });
 
-test('all four published Premier Black Friday aircos have the clean catalog image and advertised checkout price', async () => {
+test('all four published Premier Cyber Monday aircos have the clean catalog image and advertised checkout price', async () => {
   const products = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/products.json'), 'utf8'))
     .filter(product => product.category === 'acs' && product.blackFriday === true && product.name.startsWith('Premier '));
   assert.equal(products.length, 4);
@@ -90,7 +90,7 @@ test('all four published Premier Black Friday aircos have the clean catalog imag
 test('campaign pill navigation and hash changes keep the filter and URL in sync', async () => {
   const h = await boot('#products');
   h.pills[1].events.click();
-  assert.equal(h.location.hash, '#blackfriday');
+  assert.equal(h.location.hash, '#cybermonday');
   assert.doesNotMatch(h.element('#product-results').innerHTML, /Ordinary phone/);
   h.pills[2].events.click();
   assert.equal(h.location.hash, '#products');
@@ -98,7 +98,7 @@ test('campaign pill navigation and hash changes keep the filter and URL in sync'
   assert.doesNotMatch(h.element('#product-results').innerHTML, /Campaign airco/);
   h.location.hash = '#blackfriday';
   h.windowEvents.hashchange();
-  assert.match(h.element('#product-results').innerHTML, /Black Friday · 2 results/);
+  assert.match(h.element('#product-results').innerHTML, /Cyber Monday · 2 results/);
   assert.equal(h.pills[1].attributes['aria-pressed'], 'true');
   assert.equal(h.pills[2].attributes['aria-pressed'], 'false');
 });
@@ -128,37 +128,37 @@ test('Electronics deep link includes tagged devices and accessories, preserves t
   const h = await boot('#blackfriday-electronics', products);
   const results = () => h.element('#product-results').innerHTML;
   const electronicsPill = h.pills.find(p => p.dataset.cat === 'blackfriday-electronics');
-  assert.match(results(), /Black Friday Electronics · 8 results/);
+  assert.match(results(), /Cyber Monday Electronics · 8 results/);
   for (const p of electronics) assert.ok(results().includes(p.name), `${p.name} is included`);
   for (const p of [...separate, ...products.slice(-2)]) assert.ok(!results().includes(p.name), `${p.name} is excluded`);
   assert.equal(electronicsPill.attributes['aria-pressed'], 'true');
   assert.equal(h.element('.pf-pill-electronics .pf-pill-total').textContent, 8);
   assert.equal(h.element('.pf-pill-blackfriday .pf-pill-total').textContent, 14);
-  assert.match(h.element('#product-toolbar').innerHTML, /Black Friday Electronics <span class="pf-pill-total">8<\/span>/);
+  assert.match(h.element('#product-toolbar').innerHTML, /Cyber Monday Electronics <span class="pf-pill-total">8<\/span>/);
   assert.match(results(), /In-store special|Ask about in-store special/);
   assert.doesNotMatch(results(), /data-product-name="Campaign%20in-store%20phone"/);
   h.element('#product-toolbar #pf-sort').events.change({ target: { value: 'price-asc' } });
   assert.deepEqual([...results().matchAll(/data-product-price="([^"]+)"/g)].map(m => Number(m[1])), [49, 209, 325, 399, 999, 1390, 1799]);
   h.element('#product-toolbar #pf-price').events.change({ target: { value: '300-700' } });
-  assert.match(results(), /Black Friday Electronics · 2 results/);
+  assert.match(results(), /Cyber Monday Electronics · 2 results/);
   h.element('#product-toolbar #pf-search').value = 'laptop';
   h.element('#product-toolbar #pf-search').events.input();
   h.flushSearch();
-  assert.match(results(), /Black Friday Electronics · 1 result/);
+  assert.match(results(), /Cyber Monday Electronics · 1 result/);
   assert.match(results(), /Campaign laptop/);
   h.location.hash = '#blackfriday';
   h.windowEvents.hashchange();
-  assert.match(results(), /Black Friday · 14 results/);
-  for (const p of [...electronics, ...separate]) assert.ok(results().includes(p.name), `${p.name} stays in all Black Friday`);
+  assert.match(results(), /Cyber Monday · 14 results/);
+  for (const p of [...electronics, ...separate]) assert.ok(results().includes(p.name), `${p.name} stays in all Cyber Monday`);
   electronicsPill.events.click();
-  assert.equal(h.location.hash, '#blackfriday-electronics');
-  assert.match(results(), /Black Friday Electronics · 8 results/);
+  assert.equal(h.location.hash, '#cybermonday-electronics');
+  assert.match(results(), /Cyber Monday Electronics · 8 results/);
   h.pills.find(p => p.dataset.cat === 'samsung').events.click();
   assert.equal(h.location.hash, '#products');
   assert.match(results(), /Ordinary electronics/);
   h.location.hash = '#blackfriday-electronics';
   h.windowEvents.hashchange();
-  assert.match(results(), /Black Friday Electronics · 8 results/);
+  assert.match(results(), /Cyber Monday Electronics · 8 results/);
   assert.equal(electronicsPill.attributes['aria-pressed'], 'true');
 });
 
@@ -167,7 +167,7 @@ test('appliance tab deep link groups the 26 offers, includes aircos and TVs, and
   const h = await boot('#blackfriday-appliances', products);
   const results = () => h.element('#product-results').innerHTML;
   const appliancePill = h.pills.find(p => p.dataset.cat === 'blackfriday-appliances');
-  assert.match(results(), /Black Friday Appliances · 26 results/);
+  assert.match(results(), /Cyber Monday Appliances · 26 results/);
   assert.match(results(), /BKAC 12 K 9652/);
   assert.match(results(), /XCG 519/);
   assert.match(results(), /Personal care/);
@@ -211,18 +211,18 @@ test('appliance tab deep link groups the 26 offers, includes aircos and TVs, and
   assert.equal((results().match(/src="\/img\/products\/tv-catalog\.webp"[^>]*alt="[^"]+ — illustration"/g) || []).length, 6);
   assert.equal((results().match(/Checkout &amp; Pay/g) || []).length, 26);
   assert.equal(appliancePill.attributes['aria-pressed'], 'true');
-  assert.match(h.element('#product-toolbar').innerHTML, /Black Friday Appliances <span class="pf-pill-total">26<\/span>/);
+  assert.match(h.element('#product-toolbar').innerHTML, /Cyber Monday Appliances <span class="pf-pill-total">26<\/span>/);
   h.element('#product-toolbar #pf-sort').events.change({ target: { value: 'price-asc' } });
   assert.doesNotMatch(results(), /<h3 class="section-title">/);
   assert.ok(results().indexOf('SN 023') < results().indexOf('BKAC 12 K 9652'));
   h.element('#product-toolbar #pf-search').value = 'BKAC 12 K 9652';
   h.element('#product-toolbar #pf-search').events.input();
   h.flushSearch();
-  assert.match(results(), /Black Friday Appliances · 1 result/);
+  assert.match(results(), /Cyber Monday Appliances · 1 result/);
   assert.doesNotMatch(results(), /SN 023/);
   h.location.hash = '#blackfriday-appliances';
   h.windowEvents.hashchange();
-  assert.match(results(), /Black Friday Appliances · 26 results/);
+  assert.match(results(), /Cyber Monday Appliances · 26 results/);
   h.pills.find(p => p.dataset.cat === 'samsung').events.click();
   assert.equal(h.location.hash, '#products');
   assert.match(results(), /Galaxy/);
@@ -244,7 +244,22 @@ test('appliance tab deep link groups the 26 offers, includes aircos and TVs, and
   }
   assert.doesNotMatch(results(), /Galaxy|SN 023|BKAC 12 K 9652/);
   appliancePill.events.click();
-  assert.equal(h.location.hash, '#blackfriday-appliances');
-  assert.match(results(), /Black Friday Appliances · 26 results/);
+  assert.equal(h.location.hash, '#cybermonday-appliances');
+  assert.match(results(), /Cyber Monday Appliances · 26 results/);
   assert.equal(appliancePill.attributes['aria-pressed'], 'true');
+});
+
+
+test('new Cyber Monday deep links and legacy aliases render the same offers', async () => {
+  for (const suffix of ['', '-electronics', '-appliances']) {
+    const legacy = await boot('#blackfriday' + suffix);
+    const current = await boot('#cybermonday' + suffix);
+    assert.equal(current.element('#product-results').innerHTML, legacy.element('#product-results').innerHTML);
+    assert.equal(current.location.hash, '#cybermonday' + suffix);
+    current.location.hash = '#products';
+    current.pills[2].events.click();
+    current.location.hash = '#cybermonday' + suffix;
+    current.windowEvents.hashchange();
+    assert.equal(current.element('#product-results').innerHTML, legacy.element('#product-results').innerHTML);
+  }
 });

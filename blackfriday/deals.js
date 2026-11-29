@@ -67,7 +67,7 @@
     const visible = api.selectDeals(products, category, sort.value);
     grid.innerHTML = category === 'appliances' && sort.value === 'featured' ? api.applianceGroupsHTML(visible) : visible.map(api.cardHTML).join('');
     root.attachOrderButtons(grid);
-    count.textContent = `${visible.length} Black Friday ${visible.length === 1 ? 'deal' : 'deals'}`;
+    count.textContent = `${visible.length} Cyber Monday ${visible.length === 1 ? 'deal' : 'deals'}`;
     empty.hidden = visible.length > 0;
     filters.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === category)));
   }
@@ -77,7 +77,7 @@
     grid.setAttribute('aria-busy', 'true');
     error.hidden = true;
     empty.hidden = true;
-    count.textContent = 'Loading Black Friday deals…';
+    count.textContent = 'Loading Cyber Monday deals…';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
@@ -91,7 +91,7 @@
       if (spotlight) {
         const lead = api.selectDeals(products, 'acs', 'price-asc').find(p => Number.isFinite(p.price) && p.price > 0 && !p.inquiryOnly && !p.soldOut);
         spotlight.hidden = !lead;
-        spotlight.innerHTML = lead ? '<h2 class="sr-only">Featured Black Friday deal</h2>' + api.cardHTML(lead) : '';
+        spotlight.innerHTML = lead ? '<h2 class="sr-only">Featured Cyber Monday deal</h2>' + api.cardHTML(lead) : '';
         root.attachOrderButtons(spotlight);
       }
       render();
@@ -100,7 +100,7 @@
       baseProducts = []; products = []; inventory = null;
       grid.replaceChildren(); toolbar.hidden = true; error.hidden = false;
       if (spotlight) { spotlight.hidden = true; spotlight.replaceChildren(); }
-      count.textContent = 'Black Friday deals are temporarily unavailable.';
+      count.textContent = 'Cyber Monday deals are temporarily unavailable.';
     } finally {
       loading = false; clearTimeout(timeout); grid.setAttribute('aria-busy', 'false');
     }
@@ -151,7 +151,7 @@
     return list.sort((a, b) => Number(b.category === 'acs') - Number(a.category === 'acs') || Number(!!b.featured) - Number(!!a.featured));
   }
   function modelArt(name, brand) {
-    return `<div class="bf-model-art" role="img" aria-label="${escapeHtml(name)}"><span>${escapeHtml(brand)}</span><strong>${escapeHtml(name.replace(/^Premier /, '').replace(/ Inverter AC$/, ''))}</strong><span>${/Inverter AC$/.test(name) ? 'INVERTER AIR CONDITIONER' : 'BLACK FRIDAY COLLECTION'}</span></div>`;
+    return `<div class="bf-model-art" role="img" aria-label="${escapeHtml(name)}"><span>${escapeHtml(brand)}</span><strong>${escapeHtml(name.replace(/^Premier /, '').replace(/ Inverter AC$/, ''))}</strong><span>${/Inverter AC$/.test(name) ? 'INVERTER AIR CONDITIONER' : 'CYBER MONDAY COLLECTION'}</span></div>`;
   }
   function imageSrc(p) {
     if (!p.image || p.imageUnavailable) return '';
@@ -180,7 +180,7 @@
     if (hsoUrl) return `<a class="bf-card-button" href="${escapeHtml(hsoUrl)}">Choose your device</a>`;
     if (p.inquiryOnly || !hasPrice(p)) {
       const number = /^\d+$/.test(p.contactNumber || '') ? p.contactNumber : '59996782619';
-      const message = `Hi, I'm interested in the Black Friday ${isInStoreSpecial(p) ? 'in-store special' : 'offer'}: ${name}${hasPrice(p) ? ' (' + money(p.price) + ')' : ''}. Please send me the details and availability.`;
+      const message = `Hi, I'm interested in the Cyber Monday ${isInStoreSpecial(p) ? 'in-store special' : 'offer'}: ${name}${hasPrice(p) ? ' (' + money(p.price) + ')' : ''}. Please send me the details and availability.`;
       const landing = typeof p.landingPage === 'string' && /^\/(?!\/)/.test(p.landingPage) ? p.landingPage : '';
       return `<a class="bf-card-button" href="${escapeHtml(landing || 'https://wa.me/' + number + '?text=' + encodeURIComponent(message))}"${landing ? '' : ' target="_blank" rel="noopener"'}>${escapeHtml(landing ? 'View details' : p.inquiryLabel || 'Ask about this offer')}</a>`;
     }
@@ -189,7 +189,7 @@
   function cardHTML(p) {
     const name = [p.name, p.suffix].filter(Boolean).join(' '), saving = savings(p), digital = p.category === 'giftcards';
     const hsoUrl = detailsUrl(p);
-    return `<article class="bf-card"><div class="bf-card-image"><span class="bf-badge">BLACK FRIDAY</span>${detailLink(hsoUrl, visualHTML(p, name), 'View available ' + name + ' devices')}</div><div class="bf-card-body"><p class="bf-card-category">${escapeHtml(categoryName(p.category))}</p><h3>${detailLink(hsoUrl, escapeHtml(name))}</h3><p class="bf-card-spec">${escapeHtml(p.spec || '')}</p><div class="bf-price-row">${!digital && saving ? `<del><span class="sr-only">Was </span>${money(p.oldPrice)}</del>` : ''}<strong>${digital ? 'Check current price' : hasPrice(p) ? (p.hsoPriceFrom ? 'From ' : '') + money(p.price) : isInStoreSpecial(p) ? 'In-store special' : 'Ask for price'}</strong></div><p class="bf-saving">${!digital && saving ? 'Save ' + money(saving) : 'Black Friday pick'}</p>${actionHTML(p, name)}</div></article>`;
+    return `<article class="bf-card"><div class="bf-card-image"><span class="bf-badge">CYBER MONDAY</span>${detailLink(hsoUrl, visualHTML(p, name), 'View available ' + name + ' devices')}</div><div class="bf-card-body"><p class="bf-card-category">${escapeHtml(categoryName(p.category))}</p><h3>${detailLink(hsoUrl, escapeHtml(name))}</h3><p class="bf-card-spec">${escapeHtml(p.spec || '')}</p><div class="bf-price-row">${!digital && saving ? `<del><span class="sr-only">Was </span>${money(p.oldPrice)}</del>` : ''}<strong>${digital ? 'Check current price' : hasPrice(p) ? (p.hsoPriceFrom ? 'From ' : '') + money(p.price) : isInStoreSpecial(p) ? 'In-store special' : 'Ask for price'}</strong></div><p class="bf-saving">${!digital && saving ? 'Save ' + money(saving) : 'Cyber Monday pick'}</p>${actionHTML(p, name)}</div></article>`;
   }
   function applianceGroupsHTML(products) {
     const groups = { 'personal-care': 'Personal care', kitchen: 'Kitchen essentials', cooling: 'Fans & air conditioning', televisions: 'Televisions' };

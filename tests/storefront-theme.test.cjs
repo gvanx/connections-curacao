@@ -64,7 +64,7 @@ async function offerSurfaces(product) {
   return [
     ['catalog', app.element('#product-results').innerHTML],
     ['homepage deals', app.element('#deals .container').innerHTML],
-    ['Black Friday', cardHTML(product)]
+    ['Cyber Monday', cardHTML(product)]
   ];
 }
 
@@ -74,7 +74,7 @@ test('managed HSO image, title and action lead to the exact model and variant be
     oldPrice: 1350, blackFriday: true, inquiryOnly: true };
   const snapshot = structuredClone(product);
   for (const [surface, html] of await offerSurfaces(product)) {
-    const expected = '/hso/?model=iphone-15&amp;storage=128GB' + (surface === 'Black Friday' ? '&amp;color=Black%20Titanium' : '');
+    const expected = '/hso/?model=iphone-15&amp;storage=128GB' + (surface === 'Cyber Monday' ? '&amp;color=Black%20Titanium' : '');
     assert.equal(html.split(`href="${expected}"`).length - 1, 3, surface);
     assert.match(html, /class="hso-product-link"[^>]*aria-label="View available iPhone 15(?: 128GB)? HSO devices"/, surface);
     assert.match(html, /Choose your device/, surface);
@@ -236,12 +236,12 @@ test('electronics filters use live campaign prices and counts as campaign units 
   const totalCount = () => Number(app.element('.pf-pill-blackfriday .pf-pill-total').textContent);
   const changePrice = value => app.element('#product-toolbar #pf-price').events.change({ target: { value } });
   app.chooseCategory('blackfriday');
-  assert.match(html(), /Black Friday · 3 results/);
+  assert.match(html(), /Cyber Monday · 3 results/);
   assert.match(html(), /Campaign airco/);
   assert.equal(totalCount(), 3);
   assert.equal(electronicsCount(), 2);
   app.chooseCategory('blackfriday-electronics');
-  assert.match(html(), /Black Friday Electronics · 2 results/);
+  assert.match(html(), /Cyber Monday Electronics · 2 results/);
   assert.match(html(), /XCG 500/);
   assert.doesNotMatch(html(), /Campaign airco|XCG 250/);
   changePrice('u300');
@@ -251,7 +251,7 @@ test('electronics filters use live campaign prices and counts as campaign units 
   assert.ok(html().indexOf('iPhone 15') < html().indexOf('Campaign tablet'));
   inventory.units[1].price = 800;
   await app.dispatch('focus');
-  assert.match(html(), /Black Friday Electronics · 1 result/);
+  assert.match(html(), /Cyber Monday Electronics · 1 result/);
   assert.doesNotMatch(html(), /iPhone 15/);
   assert.equal(electronicsCount(), 2, 'The tab count is independent of the current price filter');
   changePrice('all');
@@ -260,12 +260,12 @@ test('electronics filters use live campaign prices and counts as campaign units 
   assert.ok(html().indexOf('Campaign tablet') < html().indexOf('iPhone 15'));
   inventory.units[1].status = 'sold';
   await app.dispatch('online');
-  assert.match(html(), /Black Friday Electronics · 1 result/);
+  assert.match(html(), /Cyber Monday Electronics · 1 result/);
   assert.doesNotMatch(html(), /iPhone 15/);
   assert.equal(electronicsCount(), 1);
   assert.equal(totalCount(), 2);
   app.chooseCategory('blackfriday');
-  assert.match(html(), /Black Friday · 2 results/);
+  assert.match(html(), /Cyber Monday · 2 results/);
   assert.match(html(), /Campaign airco/);
   app.chooseCategory('all');
   assert.match(html(), /iPhone 15/);
@@ -274,7 +274,7 @@ test('electronics filters use live campaign prices and counts as campaign units 
   inventory.units[1].status = 'available';
   inventory.units[1].price = 475;
   await app.dispatch('focus');
-  assert.match(html(), /Black Friday Electronics · 2 results/);
+  assert.match(html(), /Cyber Monday Electronics · 2 results/);
   assert.match(html(), /XCG 475/);
   assert.equal(electronicsCount(), 2);
   assert.equal(totalCount(), 3);
@@ -333,7 +333,7 @@ test('ordinary missing prices and price-pending products keep their existing lab
     const product = { name: 'Ordinary phone', category: 'apple', price: null, blackFriday: true, ...extra };
     for (const [surface, html] of await offerSurfaces(product)) {
       assert.doesNotMatch(html, /In-store special|in-store special|data-product-price|js-order-btn/, surface);
-      if (surface === 'Black Friday') assert.match(html, /<strong>Ask for price<\/strong>/);
+      if (surface === 'Cyber Monday') assert.match(html, /<strong>Ask for price<\/strong>/);
       else assert.ok(html.includes(extra.pricePending ? 'Price coming soon' : 'Ask in store'), surface);
     }
   }
@@ -348,7 +348,7 @@ test('a later numeric price takes precedence over a stale special flag and prese
     assert.match(html, /Checkout &amp; Pay/, surface);
     assert.match(html, /XCG 1,800/, surface);
     assert.doesNotMatch(html, /In-store special|in-store special/, surface);
-    if (surface === 'Black Friday') assert.match(html, /Save XCG 300/);
+    if (surface === 'Cyber Monday') assert.match(html, /Save XCG 300/);
   }
 });
 
@@ -411,8 +411,8 @@ test('the themed deals rail includes tagged offers instead of ordinary featured 
   ];
   const app = await boot(products);
   const deals = app.element('#deals .container').innerHTML;
-  assert.match(deals, /BLACK FRIDAY PICKS/);
-  assert.match(deals, /href="\/blackfriday"/);
+  assert.match(deals, /CYBER MONDAY PICKS/);
+  assert.match(deals, /href="\/cybermonday"/);
   assert.match(deals, /Tagged tablet/);
   assert.match(deals, /Lower airco/);
   assert.match(deals, /Higher airco/);
@@ -434,6 +434,6 @@ test('without the theme the normal featured rail remains and the campaign hero i
   const deals = app.element('#deals .container').innerHTML;
   assert.match(deals, /Ordinary featured phone/);
   assert.match(deals, /Good finds at Connections/);
-  assert.doesNotMatch(deals, /Campaign airco|BLACK FRIDAY PICKS/);
+  assert.doesNotMatch(deals, /Campaign airco|CYBER MONDAY PICKS/);
   assert.equal(app.element('#bf-home-spotlight').innerHTML, '');
 });

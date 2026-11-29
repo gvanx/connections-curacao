@@ -4,11 +4,11 @@
   --text: #f7f7f4;
   --text-muted: #b4b4b0;
   --text-dim: #a4a4a0;
-  --accent: #ffe34e;
-  --orange: #ffe34e;
+  --accent: #67e8f9;
+  --orange: #67e8f9;
   --line: #30302e;
   --surface: #171716;
-  --bf-yellow: #ffe34e;
+  --bf-yellow: #67e8f9;
   color-scheme: dark;
   background: var(--bg);
   color: var(--text);
@@ -36,13 +36,13 @@
 .black-friday-theme #hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 76px); padding-block: 64px 58px; }
 .black-friday-theme .hero-copy { min-width: 0; }
 .black-friday-theme .hero-copy .eyebrow { color: var(--bf-yellow); font-size: 13px; letter-spacing: .16em; margin-bottom: 25px; }
-.black-friday-theme .hero-copy .bf-home-title { font: 400 clamp(80px, 10vw, 144px)/.88 'Cormorant Garamond', Georgia, 'Times New Roman', serif; letter-spacing: -.065em; color: #fff; text-shadow: 0 0 28px #ffffff20; }
+.black-friday-theme .hero-copy .bf-home-title { font: 800 clamp(64px, 8vw, 116px)/.94 'Outfit', Arial, sans-serif; letter-spacing: -.065em; color: #fff; text-shadow: 0 0 28px #ffffff20; }
 .black-friday-theme .hero-copy .bf-home-title span { color: inherit; font: inherit; letter-spacing: inherit; }
 .black-friday-theme .bf-home-subtitle { max-width: 450px; margin-top: 26px; color: #c7c7c1; font-size: 18px; line-height: 1.65; }
 .black-friday-theme .hero-subtitle { max-width: 450px; margin-top: 18px; color: #bdbdb6; font-size: 16px; line-height: 1.7; }
 .black-friday-theme .hero-ctas { gap: 22px; margin-top: 28px; }
 .black-friday-theme .btn-primary { background: var(--bf-yellow); color: #111; border-radius: 5px; font-size: 14px; font-weight: 700; min-height: 48px; padding: 13px 22px; }
-.black-friday-theme .btn-primary:hover { background: #fff099; color: #111; transform: none; }
+.black-friday-theme .btn-primary:hover { background: #a5f3fc; color: #111; transform: none; }
 .black-friday-theme .text-link { font-size: 14px; }
 .black-friday-theme .hero-local { color: #adada7; font-size: 13px; margin-top: 28px; }
 .black-friday-theme .hero-local strong { color: #fff; }
@@ -55,7 +55,7 @@
 .black-friday-theme .bf-countdown-unit strong { font: 500 clamp(25px, 3vw, 38px)/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
 .black-friday-theme .bf-countdown-unit span { margin-top: 8px; font-size: 12px; color: #b7b7b0; }
 .black-friday-theme .bf-countdown-date { margin-top: 10px; color: #aaa; font-size: 12px; line-height: 1.5; }
-.black-friday-theme .bf-countdown-live { padding: 16px 18px; border: 1px solid #756826; border-radius: 5px; background: #252211; color: var(--bf-yellow); font-size: 17px; font-weight: 600; }
+.black-friday-theme .bf-countdown-live { padding: 16px 18px; border: 1px solid #18788a; border-radius: 5px; background: #102932; color: var(--bf-yellow); font-size: 17px; font-weight: 600; }
 
 .black-friday-theme #bf-home-spotlight { min-width: 0; width: 100%; max-width: 470px; justify-self: end; }
 .black-friday-theme #bf-home-spotlight .product-card { border-radius: 12px; border-color: #494944; box-shadow: 0 22px 70px #0006; }
@@ -70,7 +70,7 @@
 .black-friday-theme #bf-home-spotlight .card-ribbons > span { font-size: 12px; padding: 5px 9px; }
 .black-friday-theme #bf-home-spotlight .pf-empty { border: 1px solid var(--line); }
 .black-friday-theme .bf-spotlight-fallback { padding: 28px; border: 1px solid #41413a; border-radius: 12px; background: #171716; color: #e5e5de; }
-.black-friday-theme .bf-home-tape { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-height: 54px; overflow: hidden; white-space: nowrap; background: var(--bf-yellow); color: #111; border-block: 1px solid #ffe990; font: 700 17px/1.4 var(--font-display); letter-spacing: .09em; }
+.black-friday-theme .bf-home-tape { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-height: 54px; overflow: hidden; white-space: nowrap; background: var(--bf-yellow); color: #111; border-block: 1px solid #a5f3fc; font: 700 17px/1.4 var(--font-display); letter-spacing: .09em; }
 .black-friday-theme .bf-tape-viewport { flex: 1; min-width: 0; overflow: hidden; }
 .black-friday-theme .bf-tape-track { display: flex; width: max-content; }
 .black-friday-theme .bf-tape-group { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-around; gap: 48px; min-width: 100vw; padding: 14px 24px; }
@@ -91,7 +91,7 @@
 .black-friday-theme .category-heading h2 { font-size: 25px; }
 .black-friday-theme .category-heading a { color: #bbb; font-size: 14px; }
 .black-friday-theme .category-card { background: #141413; border-color: #353532; }
-.black-friday-theme .category-card:hover { background: #24241e; border-color: #b4a13d; }
+.black-friday-theme .category-card:hover { background: #24241e; border-color: #22b8cf; }
 .black-friday-theme .cat-icon svg { stroke: var(--bf-yellow); }
 .black-friday-theme .cat-name { font-size: 12px; }
 .black-friday-theme .cat-count { font-size: 11px; color: #adada7; }
@@ -121,8 +121,8 @@
 .black-friday-theme .product-suffix { font-size: 12px; }
 .black-friday-theme :is(.product-price, .deal-price) { color: #111; font-weight: 600; }
 .black-friday-theme .old-price { color: #686861; font-weight: 400; }
-.black-friday-theme :is(.btn-whatsapp, .btn-whatsapp-sm) { background: var(--bf-yellow); color: #111; min-height: 46px; font-size: 14px; font-weight: 700; border: 1px solid #dac13a; border-radius: 5px; }
-.black-friday-theme :is(.btn-whatsapp, .btn-whatsapp-sm):hover { background: #fff099; color: #111; }
+.black-friday-theme :is(.btn-whatsapp, .btn-whatsapp-sm) { background: var(--bf-yellow); color: #111; min-height: 46px; font-size: 14px; font-weight: 700; border: 1px solid #22b8cf; border-radius: 5px; }
+.black-friday-theme :is(.btn-whatsapp, .btn-whatsapp-sm):hover { background: #a5f3fc; color: #111; }
 .black-friday-theme :is(.product-card, .deal-card) :is(a, button, summary):focus-visible { outline-color: #8a6500; }
 .black-friday-theme .badge-sale { background: var(--bf-yellow); color: #111; font-weight: 700; }
 .black-friday-theme .badge-black-friday { background: #111; color: var(--bf-yellow); }
@@ -163,7 +163,7 @@
 .black-friday-theme .pf-pill:hover { background: #26261f; border-color: #c1aa3d; }
 .black-friday-theme .pf-pill.active { background: var(--bf-yellow); color: #111; border-color: var(--bf-yellow); }
 .black-friday-theme .pf-pill-new:not(.active) { background: #22221b; border-color: #65614b; }
-.black-friday-theme .pf-pill-blackfriday:not(.active) { background: #292511; color: var(--bf-yellow); border-color: #a18e2b; }
+.black-friday-theme .pf-pill-blackfriday:not(.active) { background: #102932; color: var(--bf-yellow); border-color: #18788a; }
 .black-friday-theme .pf-count { font-size: 12px; color: #bbb; }
 .black-friday-theme .pf-empty { background: #191917; color: #e8e8e1; }
 .black-friday-theme .pf-empty button { color: var(--bf-yellow); min-height: 44px; }
@@ -237,7 +237,7 @@
 
 @media (max-width: 900px) {
   .black-friday-theme #hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; }
-  .black-friday-theme .hero-copy .bf-home-title { font-size: clamp(67px, 9.7vw, 88px); }
+  .black-friday-theme .hero-copy .bf-home-title { font-size: clamp(52px, 7.4vw, 76px); }
   .black-friday-theme .hero-copy .eyebrow { font-size: 11px; }
   .black-friday-theme .bf-home-subtitle { font-size: 16px; }
   .black-friday-theme .hero-ctas { gap: 15px; }
@@ -263,7 +263,7 @@
   .black-friday-theme .bf-countdown { order: 2; }
   .black-friday-theme .hero-ctas { order: 3; }
   .black-friday-theme .hero-local { order: 4; }
-  .black-friday-theme .hero-copy .bf-home-title { font-size: clamp(70px, 21vw, 126px); }
+  .black-friday-theme .hero-copy .bf-home-title { font-size: clamp(58px, 17vw, 110px); }
   .black-friday-theme .hero-copy .eyebrow { margin-bottom: 16px; font-size: 12px; }
   .black-friday-theme .bf-home-subtitle { max-width: 430px; margin-top: 18px; }
   .black-friday-theme .hero-subtitle { display: none; }
@@ -320,7 +320,7 @@
 
 @media (max-width: 360px) {
   .black-friday-theme .container { width: calc(100% - 28px); }
-  .black-friday-theme .hero-copy .bf-home-title { font-size: 69px; }
+  .black-friday-theme .hero-copy .bf-home-title { font-size: 58px; }
   .black-friday-theme .bf-countdown-clock { gap: 6px; }
   .black-friday-theme .bf-countdown-unit strong { font-size: 29px; }
   .black-friday-theme .bf-countdown-unit span { font-size: 11px; }

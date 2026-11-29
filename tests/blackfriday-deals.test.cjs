@@ -225,7 +225,7 @@ test('appliance deep link includes all 26 exact offers, groups aircos and TVs, s
   const app = browser(async () => ({ ok: true, json: async () => catalog }), { hash: '#appliances' });
   await flush();
   const e = id => app.elements.get(id);
-  assert.equal(e('bf-count').textContent, '26 Black Friday deals');
+  assert.equal(e('bf-count').textContent, '26 Cyber Monday deals');
   const groups = [...e('bf-products').innerHTML.matchAll(/<section class="bf-appliance-group"[^>]*>([\s\S]*?)<\/section>/g)];
   assert.deepEqual(groups.map(group => (group[1].match(/<article /g) || []).length), [8, 6, 6, 6]);
   const coolingGroup = groups.find(group => /<h3>Fans &(?:amp;)? air conditioning<\/h3>/.test(group[1]));
@@ -259,24 +259,24 @@ test('appliance deep link includes all 26 exact offers, groups aircos and TVs, s
   const aircos = e('bf-filters').buttons.find(button => button.dataset.category === 'acs');
   e('bf-filters').listeners.click({ target: aircos });
   assert.equal(app.location.hash, '#acs');
-  assert.equal(e('bf-count').textContent, '5 Black Friday deals');
+  assert.equal(e('bf-count').textContent, '5 Cyber Monday deals');
   assert.deepEqual([...e('bf-products').innerHTML.matchAll(/data-product-price="([^"]+)"/g)].map(match => Number(match[1])),
     [444, 519, 875, 1099, 1799]);
   const televisions = e('bf-filters').buttons.find(button => button.dataset.category === 'tvs');
   e('bf-filters').listeners.click({ target: televisions });
   assert.equal(app.location.hash, '#tvs');
-  assert.equal(e('bf-count').textContent, '6 Black Friday deals');
+  assert.equal(e('bf-count').textContent, '6 Cyber Monday deals');
   const tvPrices = [...e('bf-products').innerHTML.matchAll(/data-product-price="([^"]+)"/g)].map(match => Number(match[1]));
   assert.deepEqual(tvPrices, [199, 349, 599, 649, 875, 925]);
   assert.doesNotMatch(e('bf-products').innerHTML, /Galaxy|SN 023|BKAC 12 K 9652/);
   app.location.hash = '#appliances';
   app.events.hashchange();
-  assert.equal(e('bf-count').textContent, '26 Black Friday deals');
+  assert.equal(e('bf-count').textContent, '26 Cyber Monday deals');
   assert.match(e('bf-products').innerHTML, /BKAC 12 K 9652/);
   assert.equal(e('bf-filters').buttons.find(button => button.dataset.category === 'appliances').attributes['aria-pressed'], 'true');
 });
 
-test('live HSO stock updates Black Friday cards without losing ordinary deals or restocked phones', async () => {
+test('live HSO stock updates Cyber Monday cards without losing ordinary deals or restocked phones', async () => {
   const phone = { name: 'Managed iPhone', suffix: 'HSO', hsoModel: 'iphone-15', hsoStorage: '128GB', category: 'apple', price: 1099, blackFriday: true };
   const ordinary = { name: 'Ordinary airco', category: 'acs', price: 444, blackFriday: true };
   const available = stockFixture({ models: [{ id: 'iphone-15' }], units: [{ modelId: 'iphone-15', serial: 'ABC12345', storage: '128GB', color: 'Black', status: 'available' }] }, [phone]);
@@ -289,7 +289,7 @@ test('live HSO stock updates Black Friday cards without losing ordinary deals or
   await app.events.focus();
   assert.doesNotMatch(grid.innerHTML, /Managed iPhone/);
   assert.match(grid.innerHTML, /Ordinary airco/);
-  assert.equal(app.elements.get('bf-count').textContent, '1 Black Friday deal');
+  assert.equal(app.elements.get('bf-count').textContent, '1 Cyber Monday deal');
   inventory = available;
   await app.events.online();
   assert.match(grid.innerHTML, /Managed iPhone/);
@@ -310,7 +310,7 @@ test('live HSO stock updates Black Friday cards without losing ordinary deals or
   assert.match(grid.innerHTML, /Managed iPhone/);
 });
 
-test('Black Friday discovers new models and uses campaign-only live prices instead of a cheaper regular phone', async () => {
+test('Cyber Monday discovers new models and uses campaign-only live prices instead of a cheaper regular phone', async () => {
   const model = { id: 'hso-tablet-1234567890', name: 'New Tablet' };
   const variant = { modelId: model.id, storage: '128GB', color: '', price: 500, oldPrice: null, blackFriday: false, category: 'samsung', image: null };
   let inventory = { schemaVersion: 2, models: [], variants: [], units: [] };
@@ -336,7 +336,7 @@ test('Black Friday discovers new models and uses campaign-only live prices inste
   assert.equal(app.elements.get('bf-empty').hidden, false);
 });
 
-test('per-phone Black Friday prices stay separate from identical noncampaign phones and show only supported savings', async () => {
+test('per-phone Cyber Monday prices stay separate from identical noncampaign phones and show only supported savings', async () => {
   const variant = { modelId: 'iphone-15', storage: '128GB', color: '', price: 9999, oldPrice: 11999, blackFriday: false, category: 'apple', image: null };
   let inventory = { schemaVersion: 2, models: [{ id: 'iphone-15', name: 'iPhone 15' }], variants: [variant], units: [
     { ...variant, serial: 'SERIAL001', color: 'Black', status: 'available', price: 990, oldPrice: 1250, blackFriday: false },
@@ -359,7 +359,7 @@ test('per-phone Black Friday prices stay separate from identical noncampaign pho
   assert.doesNotMatch(grid.innerHTML, /iPhone 15/);
 });
 
-test('Black Friday feed failures hide legacy HSO on cold load and after a previously healthy registry', async () => {
+test('Cyber Monday feed failures hide legacy HSO on cold load and after a previously healthy registry', async () => {
   const legacy = { name: 'iPhone 12', suffix: 'HSO', category: 'apple', price: 549, blackFriday: true };
   const ordinary = { name: 'Available airco', category: 'acs', price: 444, blackFriday: true };
   let inventory = null;
@@ -431,17 +431,17 @@ test('browser loading binds checkout, filters tagged categories, sorts, and reco
   assert.equal(requests[0].options.cache, 'no-store');
   assert.match(requests[0].url, /^\/data\/products\.json\?/);
   assert.equal(e('bf-products').attributes['aria-busy'], 'false');
-  assert.equal(e('bf-count').textContent, `${selectDeals(catalog).length} Black Friday deals`);
+  assert.equal(e('bf-count').textContent, `${selectDeals(catalog).length} Cyber Monday deals`);
   assert.equal(e('bf-toolbar').hidden, false);
   assert.equal(e('bf-spotlight').hidden, false);
-  assert.match(e('bf-spotlight').innerHTML, /<h2 class="sr-only">Featured Black Friday deal<\/h2>/);
+  assert.match(e('bf-spotlight').innerHTML, /<h2 class="sr-only">Featured Cyber Monday deal<\/h2>/);
   assert.match(e('bf-spotlight').innerHTML, /Premier 9,000 BTU Inverter AC/);
   assert.match(e('bf-spotlight').innerHTML, /js-order-btn/);
   assert.match(e('bf-spotlight').innerHTML, /data-product-price="444"/);
   assert.doesNotMatch(e('bf-spotlight').innerHTML, /Galaxy Tab|Chromebook/);
   const airco = e('bf-filters').buttons.find(button => button.dataset.category === 'acs');
   e('bf-filters').listeners.click({ target: airco });
-  assert.equal(e('bf-count').textContent, '5 Black Friday deals');
+  assert.equal(e('bf-count').textContent, '5 Cyber Monday deals');
   assert.equal(airco.attributes['aria-pressed'], 'true');
   assert.doesNotMatch(e('bf-products').innerHTML, /Galaxy Tab/);
   e('bf-sort').value = 'price-desc';

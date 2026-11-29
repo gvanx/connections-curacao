@@ -5,15 +5,15 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { countdownParts, initCountdown, initAll } = require('../js/blackfriday-countdown.js');
 
-const START = '2026-11-23T00:00:00-04:00';
+const START = '2026-11-30T00:00:00-04:00';
 const target = Date.parse(START);
 
-test('Black Friday Week begins at Curaçao midnight, regardless of the visitor timezone', () => {
-  assert.equal(target, Date.parse('2026-11-23T04:00:00Z'));
+test('Cyber Monday begins at Curaçao midnight, regardless of the visitor timezone', () => {
+  assert.equal(target, Date.parse('2026-11-30T04:00:00Z'));
   assert.deepEqual(countdownParts(START, target - 90061000), {
     valid: true, started: false, totalSeconds: 90061, days: 1, hours: 1, minutes: 1, seconds: 1
   });
-  for (const equivalent of ['2026-11-23T04:00:00Z', '2026-11-23T05:00:00+01:00', '2026-11-22T20:00:00-08:00']) {
+  for (const equivalent of ['2026-11-30T04:00:00Z', '2026-11-30T05:00:00+01:00', '2026-11-29T20:00:00-08:00']) {
     assert.deepEqual(countdownParts(equivalent, target - 123456), countdownParts(START, target - 123456));
   }
 });
@@ -31,7 +31,7 @@ test('the final fraction of a second stays visible, and expiry never produces ne
 });
 
 test('missing, invalid or timezone-less targets cannot show a fabricated countdown', () => {
-  for (const startsAt of [undefined, null, '', '2026-11-23', '2026-11-23T00:00:00', 'next Monday', '2026-99-23T00:00:00-04:00']) {
+  for (const startsAt of [undefined, null, '', '2026-11-30', '2026-11-30T00:00:00', 'next Monday', '2026-99-23T00:00:00-04:00']) {
     const parts = countdownParts(startsAt, target - 1000);
     assert.equal(parts.valid, false);
     assert.equal(parts.started, false);

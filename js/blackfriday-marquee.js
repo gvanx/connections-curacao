@@ -9,7 +9,7 @@
   function sync() {
     tape.classList.toggle('is-paused', paused || reducedMotion.matches);
     button.hidden = reducedMotion.matches;
-    button.setAttribute('aria-label', paused ? 'Resume Black Friday animation' : 'Pause Black Friday animation');
+    button.setAttribute('aria-label', paused ? 'Resume Cyber Monday animation' : 'Pause Cyber Monday animation');
     button.title = paused ? 'Resume animation' : 'Pause animation';
   }
 

@@ -21,7 +21,7 @@ const options = [...html.match(/<select\b[^>]*id="scooter"[^>]*>([\s\S]*?)<\/sel
   .matchAll(/<option\b[^>]*value="([^"]+)"[^>]*>([^<]+)<\/option>/g)]
   .map(([, value, text]) => ({ value, text }));
 
-test('the six current scooters each receive the authorized XCG 300 Black Friday discount', () => {
+test('the six current scooters each receive the authorized XCG 300 Cyber Monday discount', () => {
   const scooters = catalog.filter(product => product.category === 'motor');
   assert.deepEqual(scooters.map(product => product.name).sort(), offers.map(offer => offer.name).sort());
   for (const offer of offers) {
@@ -41,7 +41,7 @@ test('all three discontinued motorcycle listings are absent from the active cata
   assert.ok(catalog.every(product => !/^MOT-?918[45]G$/i.test(product.suffix || '')));
 });
 
-test('the Black Friday collection exposes all six scooters with checkout at the discounted price', () => {
+test('the Cyber Monday collection exposes all six scooters with checkout at the discounted price', () => {
   const scooters = selectDeals(catalog, 'motor');
   assert.deepEqual(scooters.map(product => product.name).sort(), offers.map(offer => offer.name).sort());
   for (const product of scooters) {
@@ -72,7 +72,7 @@ test('scooter cards and WhatsApp order amounts agree with the active catalog', (
     assert.ok(message.includes(money(offer.price)), offer.model);
     assert.ok(!message.includes(money(offer.oldPrice)), offer.model);
   }
-  assert.match(html, /href="\/blackfriday#offers"[^>]*>Checkout &amp; Pay/);
+  assert.match(html, /href="\/cybermonday#offers"[^>]*>Checkout &amp; Pay/);
 });
 
 test('all scooter calculator options use the advertised sale price', () => {

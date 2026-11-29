@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#07131c"/>
+<path d="M840 0V100H1100V300H1200M940 630V500H1100V400H1200" fill="none" stroke="#194453" stroke-width="3"/>
+<circle cx="1100" cy="300" r="8" fill="#67e8f9"/><circle cx="940" cy="500" r="8" fill="#67e8f9"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="72" y="104" font-size="36" fill="#ffffff" font-weight="700">connections.</text>
+<text x="72" y="250" font-size="108" fill="#ffffff" font-weight="700">CYBER</text>
+<text x="66" y="369" font-size="108" fill="#67e8f9" font-weight="700">MONDAY</text>
+<text x="76" y="443" font-size="29" fill="#c5d5dc">Your next upgrade starts here.</text>
+<text x="76" y="536" font-size="27" fill="#67e8f9" font-weight="700">NOVEMBER 30 · CURAÇAO</text>
+<text x="76" y="580" font-size="23" fill="#c5d5dc">connectionscuracao.net</text>
+</g></svg>

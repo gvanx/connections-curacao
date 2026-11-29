@@ -65,3 +65,19 @@ test('campaign copy matches the homepage start date and warns that poster prices
   assert.doesNotMatch(html, /og:title" content="Black Friday — Sale Now Live/);
   assert.doesNotMatch(html, /and more to come/i);
 });
+
+
+test('Cyber Monday canonical page retires old posters and signup while retaining checkout assets', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../cybermonday/index.html'), 'utf8');
+  const home = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const redirects = fs.readFileSync(path.join(__dirname, '../_redirects'), 'utf8');
+  assert.match(html, /Cyber Monday starts 30 November/);
+  assert.match(html, /CYBER<br>MONDAY/);
+  assert.match(home, /data-starts-at="2026-11-30T00:00:00-04:00"/);
+  assert.match(html, /rel="canonical" href="https:\/\/connectionscuracao.net\/cybermonday\/"/);
+  assert.doesNotMatch(html, /Black Friday|BLACK FRIDAY|whatsapp-signup|signup.js|sale-2026.jpeg/);
+  assert.match(html, /src="\/js\/checkout.js/);
+  assert.match(html, /src="\/blackfriday\/deals.js/);
+  assert.match(redirects, /^\/blackfriday\/  \/cybermonday\/  301!$/m);
+  assert.doesNotMatch(redirects, /^\/blackfriday\/\*/m);
+});

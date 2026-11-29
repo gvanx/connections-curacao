@@ -45,10 +45,10 @@ https://s26.connectionscuracao.net/*  https://connectionscuracao.net/  301!
 /shop-preview-v8k3p/products/iphone-15-ea1e92d/*  /hso/  301!
 /shop-preview-v8k3p/products/iphone-16-hso-f57e75f  /hso/  301!
 /shop-preview-v8k3p/products/iphone-16-hso-f57e75f/*  /hso/  301!
-/shop-preview-v8k3p/products/iphone-17-pro-max-sim-962442e  /blackfriday/  301!
-/shop-preview-v8k3p/products/iphone-17-pro-max-sim-962442e/*  /blackfriday/  301!
-/shop-preview-v8k3p/products/galaxy-a07-14bd948  /blackfriday/  301!
-/shop-preview-v8k3p/products/galaxy-a07-14bd948/*  /blackfriday/  301!
+/shop-preview-v8k3p/products/iphone-17-pro-max-sim-962442e  /cybermonday/  301!
+/shop-preview-v8k3p/products/iphone-17-pro-max-sim-962442e/*  /cybermonday/  301!
+/shop-preview-v8k3p/products/galaxy-a07-14bd948  /cybermonday/  301!
+/shop-preview-v8k3p/products/galaxy-a07-14bd948/*  /cybermonday/  301!
 /shop-preview-v8k3p/products/galaxy-a06-2837b8d  /  301!
 /shop-preview-v8k3p/products/galaxy-a06-2837b8d/*  /  301!
 /shop-preview-v8k3p/products/galaxy-s24-fe-dee333f  /  301!
@@ -89,7 +89,10 @@ https://s26.connectionscuracao.net/*  https://connectionscuracao.net/  301!
 /scooters  /scooters/index.html  200
 /alpha  /alpha/index.html  200
 /starlink  /starlink/index.html  200
-/blackfriday  /blackfriday/index.html  200
+/cybermonday  /cybermonday/  301!
+/blackfriday  /cybermonday/  301!
+/blackfriday/  /cybermonday/  301!
+/blackfriday/index.html  /cybermonday/  301!
 
 # Retired 10/10 campaign
 /1010  /  301!

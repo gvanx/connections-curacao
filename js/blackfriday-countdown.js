@@ -57,7 +57,7 @@
       if (!parts.valid) {
         if (clock) clock.hidden = true;
         if (live) live.hidden = true;
-        if (status) { status.hidden = false; status.textContent = 'Countdown unavailable. Check back for Black Friday Week.'; }
+        if (status) { status.hidden = false; status.textContent = 'Countdown unavailable. Check back for Cyber Monday.'; }
         return;
       }
       // Once the week has started, do not restart the clock in this session.
