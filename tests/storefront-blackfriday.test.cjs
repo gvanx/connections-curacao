@@ -38,7 +38,8 @@ async function boot(hash = '#blackfriday', suppliedProducts) {
   const location = { hash };
   let searchDebounce;
   const context = vm.createContext({
-    Date, AbortController, document, location, window: { addEventListener(name, callback) { windowEvents[name] = callback; } },
+    Date: class extends Date { static now() { return Date.parse('2026-11-30T16:00:00Z'); } },
+    AbortController, document, location, window: { addEventListener(name, callback) { windowEvents[name] = callback; } },
     history: { replaceState(_state, _title, hash) { location.hash = hash; } },
     IntersectionObserver: class { observe() {} }, console: { error: (...args) => errors.push(args.map(String).join(' ')) },
     fetch: async url => ({ ok: true, json: async () => url === '/.netlify/functions/hso-stock' ?
@@ -263,3 +264,4 @@ test('new Cyber Monday deep links and legacy aliases render the same offers', as
     assert.equal(current.element('#product-results').innerHTML, legacy.element('#product-results').innerHTML);
   }
 });
+

@@ -291,10 +291,12 @@
 }
   </script>
 </head>
-<body class="black-friday-theme cyber-monday-theme">
+<body class="black-friday-theme cyber-monday-theme" data-storefront-season="cyber" data-storefront-expires-at="2026-12-01T00:00:00-04:00">
   <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=583592416189452&amp;ev=PageView&amp;noscript=1"></noscript>
   <a class="skip-link" href="#products">Skip to products</a>
+  <!-- storefront:announcement:start -->
   <div class="announcement"><span>CYBER MONDAY · NOVEMBER 30</span><a href="/suave/">Buy now. Pay later with Suave <span aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" style="display:inline-block;vertical-align:-.125em;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div>
+  <!-- storefront:announcement:end -->
   <nav id="nav" aria-label="Main navigation">
     <div class="container nav-inner">
       <a href="#" class="nav-logo" aria-label="Connections home">connections<span class="logo-dot"></span></a>
@@ -311,6 +313,7 @@
     </div>
   </nav>
   <main>
+  <!-- storefront:hero:start -->
     <section id="hero" class="container" aria-labelledby="home-bf-title">
       <div class="hero-copy">
         <div class="bf-home-intro">
@@ -337,6 +340,8 @@
         <div class="bf-spotlight-fallback"><p class="eyebrow">CYBER MONDAY PICKS</p><h2>Find your next upgrade.</h2><p>Explore our Cyber Monday offers.</p><a class="btn-primary" href="/cybermonday">View the deals</a></div>
       </div>
     </section>
+  <!-- storefront:hero:end -->
+  <!-- storefront:tape:start -->
     <div class="bf-home-tape" data-bf-marquee>
       <div class="bf-tape-viewport" aria-hidden="true"><div class="bf-tape-track"><div class="bf-tape-group"><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span></div><div class="bf-tape-group"><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span><span>CYBER MONDAY</span></div></div></div>
       <button class="bf-tape-toggle" type="button" aria-label="Pause Cyber Monday animation" title="Pause animation" hidden>
@@ -344,6 +349,7 @@
         <svg class="bf-tape-play-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="m7 3 14 9-14 9z"/></svg>
       </button>
     </div>
+  <!-- storefront:tape:end -->
     <div class="benefits container"><span><b>01</b> Visit us in Punda &amp; Otrobanda</span><span><b>02</b> Chat with our team on WhatsApp</span><a href="/suave/"><b>03</b> Flexible payments with Suave <span aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" style="display:inline-block;vertical-align:-.125em;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div>
     <p id="crypto-payment-notice" class="crypto-payment-notice container" hidden></p>
     <section id="categories"><div class="container"></div></section>
@@ -597,11 +603,12 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-  <script src="js/checkout.js?v=2026-11-07-suave"></script>
+  <script src="/js/storefront-lifecycle.js?v=20261201"></script>
+  <script src="js/checkout.js?v=20261201-season"></script>
   <script src="js/new-arrivals.js?v=2026-10-28-restock"></script>
   <script src="js/gift-cards.js?v=2026-10-28"></script>
   <script src="js/hso-catalog.js?v=2026-11-20-variant-artwork"></script>
-  <script src="js/storefront.js?v=2026-11-29-cyber"></script>
+  <script src="js/storefront.js?v=20261201-season"></script>
   <script src="js/blackfriday-countdown.js?v=2026-11-29-cyber"></script>
   <script src="js/blackfriday-marquee.js?v=2026-11-29-cyber"></script>
   <script>
@@ -623,3 +630,4 @@
   </script>
 </body>
 </html>
+

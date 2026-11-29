@@ -184,6 +184,7 @@ function closeCheckout() {
 }
 
 function openCheckout(name, price, opener = document.activeElement, validateAvailability, options = {}) {
+  if (window.CCStorefrontLifecycle && !window.CCStorefrontLifecycle.requireCurrent()) return;
   if (typeof name !== 'string' || !name.trim() || !Number.isFinite(price) || price <= 0) return;
   const overlay = document.getElementById('checkout-modal');
   if (!overlay) return;
@@ -397,6 +398,7 @@ function initCheckoutModal() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (window.CCStorefrontLifecycle && !window.CCStorefrontLifecycle.requireCurrent()) return;
     if (!activeCheckout || form.hidden || activeCheckout.checkingAvailability) return;
     const checkout = activeCheckout;
 
@@ -448,6 +450,8 @@ function initCheckoutModal() {
         restoreControls();
       }
     }
+    // Availability requests can cross midnight while the page is refreshing.
+    if (window.CCStorefrontLifecycle && !window.CCStorefrontLifecycle.requireCurrent()) return;
     const orderId = `CON-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
     const details = {
       orderId,
@@ -513,4 +517,5 @@ function initCheckoutModal() {
 
   });
 }
+
 

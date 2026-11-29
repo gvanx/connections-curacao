@@ -37,6 +37,7 @@ async function boot(products, { theme = true, inventory, giftCatalog, hsoHelper 
     addEventListener: (name, callback) => { events[name] = callback; }
   };
   const context = vm.createContext({
+    Date: class extends Date { static now() { return Date.parse('2026-11-30T16:00:00Z'); } },
     document, window: { addEventListener(type, callback) { (windowEvents[type] ||= []).push(callback); } }, location: { hash: '' }, history: { replaceState() {} },
     IntersectionObserver: class { observe() {} }, AbortController, URL,
     console: { error: (...args) => errors.push(args), warn: (...args) => errors.push(args) },
@@ -437,3 +438,4 @@ test('without the theme the normal featured rail remains and the campaign hero i
   assert.doesNotMatch(deals, /Campaign airco|CYBER MONDAY PICKS/);
   assert.equal(app.element('#bf-home-spotlight').innerHTML, '');
 });
+

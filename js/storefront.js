@@ -291,14 +291,29 @@
       };
     }
 
+    function cyberMondayActive() {
+      // The edge-selected season is authoritative, even with a mis-set visitor clock.
+      const season = document.body?.dataset?.storefrontSeason || document.body?.getAttribute?.('data-storefront-season');
+      if (['cyber', 'christmas', 'regular'].includes(season)) return season === 'cyber';
+      return Date.now() < Date.parse('2026-12-01T00:00:00-04:00');
+    }
+
+    function isCampaignCategory(category) {
+      return ['blackfriday', 'blackfriday-electronics', 'blackfriday-appliances'].includes(category);
+    }
+
+    function currentProductCategory(category) {
+      return isCampaignCategory(category) && !cyberMondayActive() ? 'all' : category;
+    }
+
     function productStatusBadge(p) {
-      const campaign = p.blackFriday === true ? '<span class="badge-black-friday">Cyber Monday</span>' : '';
+      const campaign = cyberMondayActive() && p.blackFriday === true ? '<span class="badge-black-friday">Cyber Monday</span>' : '';
       if (isBackInStock(p)) return campaign + '<span class="badge-back-in-stock">Back in Stock</span>';
       return campaign + (isNewArrival(p) ? '<span class="badge-new-arrival">New Arrival</span>' : '');
     }
 
     function hasBlackFridayTheme() {
-      return document.body?.classList?.contains?.('black-friday-theme') === true;
+      return cyberMondayActive() && document.body?.classList?.contains?.('black-friday-theme') === true;
     }
 
     function renderBlackFridaySpotlight(products) {
@@ -438,7 +453,7 @@
           </div>`;
         } else {
           const resultCount = products.length === 1 ? '1 result' : `${products.length} results`;
-          const campaignLabel = { 'new-arrivals': 'New Arrivals', blackfriday: 'Cyber Monday', 'blackfriday-electronics': 'Cyber Monday Electronics', 'blackfriday-appliances': 'Cyber Monday Appliances' }[filterState.category];
+          const campaignLabel = { 'new-arrivals': 'New Arrivals', blackfriday: 'Cyber Monday', 'blackfriday-electronics': 'Cyber Monday Electronics', 'blackfriday-appliances': 'Cyber Monday Appliances' }[currentProductCategory(filterState.category)];
           const label = campaignLabel ? `${campaignLabel} · ${resultCount}` : resultCount;
           html = `<div class="product-section">
             <h2 class="results-title">${label}</h2>
@@ -494,7 +509,7 @@
     let hsoRequestPending = false;
     function syncLiveFilterCounts() {
       const total = document.querySelector('.pf-pill-blackfriday .pf-pill-total');
-      if (total) total.textContent = ALL_PRODUCTS.filter(product => product.blackFriday === true).length;
+      if (total) total.textContent = cyberMondayActive() ? ALL_PRODUCTS.filter(product => product.blackFriday === true).length : 0;
       const electronics = document.querySelector('.pf-pill-electronics .pf-pill-total');
       if (electronics) electronics.textContent = ALL_PRODUCTS.filter(product => matchesCategory(product, 'blackfriday-electronics')).length;
       const appliances = document.querySelector('.pf-pill-appliances .pf-pill-total');
@@ -526,6 +541,7 @@
     }
     function matchesCategory(p, category) {
       if (category === 'new-arrivals') return isNewArrival(p);
+      if (isCampaignCategory(category) && !cyberMondayActive()) return false;
       if (category === 'blackfriday') return p.blackFriday === true;
       if (category === 'blackfriday-electronics') return p.blackFriday === true && p.blackFridayAppliance !== true && ['apple', 'samsung', 'phones', 'laptops', 'other'].includes(p.category);
       if (category === 'blackfriday-appliances') return p.blackFriday === true && p.blackFridayAppliance === true;
@@ -543,6 +559,12 @@
     };
 
     function applyFilters() {
+      const category = currentProductCategory(filterState.category);
+      if (category !== filterState.category) {
+        filterState.category = category;
+        history.replaceState(null, '', '#products');
+      }
+      syncCategoryPills();
       const q = filterState.search.trim().toLowerCase();
       const source = ['blackfriday', 'blackfriday-electronics'].includes(filterState.category) ? ALL_PRODUCTS.map(HSOAvailability.campaignProduct) : ALL_PRODUCTS;
       let list = source.filter(p => {
@@ -583,6 +605,10 @@
 
     function syncCategoryPills() {
       document.querySelectorAll('.pf-pill').forEach(button => {
+        if (isCampaignCategory(button.dataset.cat)) {
+          button.hidden = !cyberMondayActive();
+          button.style.display = button.hidden ? 'none' : '';
+        }
         const selected = button.dataset.cat === filterState.category;
         button.classList.toggle('active', selected);
         button.setAttribute('aria-pressed', String(selected));
@@ -595,7 +621,8 @@
 
     function openProductCategory(category) {
       resetFilters();
-      filterState.category = category;
+      filterState.category = currentProductCategory(category);
+      if (filterState.category !== category) history.replaceState(null, '', '#products');
       syncCategoryPills();
       applyFilters();
       document.getElementById('products').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -610,12 +637,14 @@
       const cats = CATEGORY_ORDER.filter(c => counts[c]);
 
       let pills = `<button type="button" class="pf-pill active" data-cat="all" aria-pressed="true">All</button>`;
-      const blackFridayCount = products.filter(p => p.blackFriday === true).length;
-      if (blackFridayCount) pills += `<button type="button" class="pf-pill pf-pill-blackfriday" data-cat="blackfriday" aria-pressed="false">Cyber Monday <span class="pf-pill-total">${blackFridayCount}</span></button>`;
-      const electronicsCount = products.filter(p => matchesCategory(p, 'blackfriday-electronics')).length;
-      pills += `<button type="button" class="pf-pill pf-pill-blackfriday pf-pill-electronics" data-cat="blackfriday-electronics" aria-pressed="false">Cyber Monday Electronics <span class="pf-pill-total">${electronicsCount}</span></button>`;
-      const applianceCount = products.filter(p => matchesCategory(p, 'blackfriday-appliances')).length;
-      if (applianceCount) pills += `<button type="button" class="pf-pill pf-pill-blackfriday pf-pill-appliances" data-cat="blackfriday-appliances" aria-pressed="false">Cyber Monday Appliances <span class="pf-pill-total">${applianceCount}</span></button>`;
+      if (cyberMondayActive()) {
+        const blackFridayCount = products.filter(p => p.blackFriday === true).length;
+        if (blackFridayCount) pills += `<button type="button" class="pf-pill pf-pill-blackfriday" data-cat="blackfriday" aria-pressed="false">Cyber Monday <span class="pf-pill-total">${blackFridayCount}</span></button>`;
+        const electronicsCount = products.filter(p => matchesCategory(p, 'blackfriday-electronics')).length;
+        pills += `<button type="button" class="pf-pill pf-pill-blackfriday pf-pill-electronics" data-cat="blackfriday-electronics" aria-pressed="false">Cyber Monday Electronics <span class="pf-pill-total">${electronicsCount}</span></button>`;
+        const applianceCount = products.filter(p => matchesCategory(p, 'blackfriday-appliances')).length;
+        if (applianceCount) pills += `<button type="button" class="pf-pill pf-pill-blackfriday pf-pill-appliances" data-cat="blackfriday-appliances" aria-pressed="false">Cyber Monday Appliances <span class="pf-pill-total">${applianceCount}</span></button>`;
+      }
       const hasArrivals = products.some(p => isNewArrival(p));
       pills += `<button type="button" class="pf-pill pf-pill-new" data-cat="new-arrivals" aria-pressed="false"${hasArrivals ? '' : ' hidden style="display:none"'}>New Arrivals</button>`;
       cats.forEach(c => {
@@ -773,7 +802,8 @@
         clearTimeout(timeout);
         giftCardRequestPending = false;
       }
-      BASE_PRODUCTS = GiftCards.mergeCatalog(BASE_PRODUCTS, catalog);
+      const serverNow = Date.parse(catalog?.storeStatus?.serverNow);
+      BASE_PRODUCTS = GiftCards.mergeCatalog(BASE_PRODUCTS, catalog, Number.isFinite(serverNow) ? serverNow : Date.now());
       applyCatalogAvailability();
     }
     function refreshLiveCatalogs() { return Promise.all([refreshGiftCardCatalog(), refreshHSOInventory()]); }
@@ -799,6 +829,7 @@
         if (['#blackfriday-electronics', '#cybermonday-electronics'].includes(location.hash)) openProductCategory('blackfriday-electronics');
         if (['#blackfriday-appliances', '#cybermonday-appliances'].includes(location.hash)) openProductCategory('blackfriday-appliances');
         if (location.hash === '#gift-cards') openProductCategory('giftcards');
+        if (location.hash.startsWith('#cat-') && CATEGORY_ORDER.includes(location.hash.slice(5))) openProductCategory(location.hash.slice(5));
         refreshProductBadgeState();
         setInterval(() => { if (!document.hidden) refreshHSOInventory(); }, 30000);
         if (BASE_PRODUCTS.some(GiftCards.isGiftCard)) {
@@ -828,6 +859,8 @@
       if (ALL_PRODUCTS.length && ['#blackfriday-electronics', '#cybermonday-electronics'].includes(location.hash)) openProductCategory('blackfriday-electronics');
       if (ALL_PRODUCTS.length && ['#blackfriday-appliances', '#cybermonday-appliances'].includes(location.hash)) openProductCategory('blackfriday-appliances');
       if (ALL_PRODUCTS.length && location.hash === '#gift-cards') openProductCategory('giftcards');
+      if (ALL_PRODUCTS.length && location.hash.startsWith('#cat-') && CATEGORY_ORDER.includes(location.hash.slice(5))) openProductCategory(location.hash.slice(5));
     });
+
 
 

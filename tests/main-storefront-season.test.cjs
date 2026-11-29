@@ -1,0 +1,175 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const END = Date.parse('2026-12-01T00:00:00-04:00');
+const root = path.resolve(__dirname, '..');
+const campaignCategories = ['blackfriday', 'blackfriday-electronics', 'blackfriday-appliances'];
+const campaignHashes = ['#blackfriday', '#blackfriday-electronics', '#blackfriday-appliances', '#cybermonday', '#cybermonday-electronics', '#cybermonday-appliances'];
+const defaultProducts = [
+  { name: 'Campaign tablet', category: 'samsung', price: 339, oldPrice: 450, blackFriday: true, featured: true },
+  { name: 'Campaign airco', category: 'acs', price: 444, oldPrice: 650, blackFriday: true, blackFridayAppliance: true, applianceGroup: 'cooling' },
+  { name: 'Ordinary phone', category: 'samsung', price: 299, featured: true }
+];
+
+async function boot({ season, now = END - 1, hash = '#products', products = defaultProducts, inventory, giftCatalog } = {}) {
+  let currentNow = now;
+  const elements = new Map(), documentEvents = {}, windowEvents = {}, errors = [];
+  let pills;
+  function element(key) {
+    if (!elements.has(key)) elements.set(key, {
+      innerHTML: '', style: {}, value: '', dataset: {}, attributes: {}, events: {}, children: [],
+      replaceChildren() { this.children = []; }, appendChild(child) { this.children.push(child); },
+      classList: { toggle() {}, remove() {}, add() {}, contains: name => key === 'body' && name === 'black-friday-theme' },
+      querySelector: selector => element(key + ' ' + selector),
+      querySelectorAll: selector => selector === '.pf-pill' ? pills : [],
+      closest: selector => element(selector), scrollIntoView() {}, focus() {},
+      addEventListener(name, callback) { this.events[name] = callback; },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      getAttribute(name) { return this.attributes[name] || null; }
+    });
+    return elements.get(key);
+  }
+  pills = ['all', ...campaignCategories, 'samsung', 'acs', 'giftcards'].map(category => {
+    const pill = element('pill:' + category); pill.dataset.cat = category; return pill;
+  });
+  const body = element('body');
+  if (season) body.dataset.storefrontSeason = season;
+  const document = {
+    hidden: false, body, getElementById: id => element('#' + id), createElement: tag => ({ tagName: tag }),
+    querySelector: element, querySelectorAll: selector => selector === '.pf-pill' ? pills : [],
+    addEventListener(name, callback) { (documentEvents[name] ||= []).push(callback); }
+  };
+  const location = { hash };
+  class Clock extends Date { static now() { return currentNow; } }
+  const context = vm.createContext({
+    Date: Clock, AbortController, URL, document, location,
+    window: { addEventListener(name, callback) { (windowEvents[name] ||= []).push(callback); } },
+    history: { replaceState(_state, _title, value) { location.hash = value; } },
+    IntersectionObserver: class { observe() {} },
+    console: { error: (...args) => errors.push(args.map(String).join(' ')), warn: (...args) => errors.push(args.map(String).join(' ')) },
+    fetch: async url => ({ ok: true, json: async () => url === '/.netlify/functions/hso-stock'
+      ? inventory || { schemaVersion: 2, models: [], variants: [], units: [] }
+      : url.startsWith('/data/gift-card-store') ? giftCatalog : structuredClone(products) }),
+    setTimeout() { return 1; }, clearTimeout() {}, setInterval() { return 1; }
+  });
+  for (const name of ['checkout', 'new-arrivals', 'gift-cards', 'hso-catalog', 'storefront']) {
+    vm.runInContext(fs.readFileSync(path.join(root, 'js', name + '.js'), 'utf8'), context);
+  }
+  for (const callback of documentEvents.DOMContentLoaded) await callback();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(errors, []);
+  return { element, pills, context, documentEvents, location, setNow: value => { currentNow = value; },
+    hash: async value => { location.hash = value; for (const fn of windowEvents.hashchange || []) await fn(); },
+    focus: async () => { for (const fn of windowEvents.focus || []) await fn(); } };
+}
+
+test('the November 30 campaign retains badges, filters, exact prices and its featured offer', async () => {
+  const app = await boot({ season: 'cyber', hash: '#cybermonday' });
+  assert.match(app.element('#product-toolbar').innerHTML, /Cyber Monday Electronics/);
+  assert.match(app.element('#product-results').innerHTML, /Cyber Monday · 2 results/);
+  assert.match(app.element('#product-results').innerHTML, /data-product-price="339"/);
+  assert.match(app.element('#product-results').innerHTML, /old-price">XCG 450/);
+  assert.match(app.element('#bf-home-spotlight').innerHTML, /data-product-price="444"/);
+});
+
+test('edge season overrides an incorrect visitor clock in both directions', async () => {
+  const cyber = await boot({ season: 'cyber', now: END + 86400000 });
+  assert.match(cyber.element('#product-toolbar').innerHTML, /Cyber Monday/);
+  for (const season of ['christmas', 'regular']) {
+    const app = await boot({ season, now: END - 86400000 });
+    for (const key of ['#product-toolbar', '#product-results', '#deals .container', '#bf-home-spotlight']) {
+      assert.doesNotMatch(app.element(key).innerHTML, /Cyber Monday|CYBER MONDAY|badge-black-friday/, key);
+    }
+    assert.match(app.element('#product-results').innerHTML, /data-product-price="339"/);
+    assert.match(app.element('#product-results').innerHTML, /old-price">XCG 450/);
+    assert.match(app.element('#product-results').innerHTML, /Ordinary phone/);
+  }
+});
+
+test('unstamped fallback switches exactly at Curaçao midnight without mutating catalog prices', async () => {
+  const before = await boot({ now: END - 1 });
+  assert.equal(before.context.cyberMondayActive(), true);
+  const snapshot = structuredClone(defaultProducts);
+  const after = await boot({ now: END });
+  assert.equal(after.context.cyberMondayActive(), false);
+  assert.doesNotMatch(after.element('#product-toolbar').innerHTML, /Cyber Monday/);
+  assert.doesNotMatch(after.element('#product-results').innerHTML, /badge-black-friday/);
+  assert.deepEqual(defaultProducts, snapshot);
+});
+
+test('all retired deep links and programmatic filters show all products without stale labels', async () => {
+  for (const hash of campaignHashes) {
+    const app = await boot({ season: 'christmas', hash });
+    assert.equal(app.location.hash, '#products', hash);
+    assert.match(app.element('#product-results').innerHTML, /Ordinary phone/, hash);
+    assert.doesNotMatch(app.element('#product-results').innerHTML, /Cyber Monday/, hash);
+    await app.hash(hash);
+    assert.equal(app.location.hash, '#products', hash + ' hashchange');
+  }
+  const app = await boot({ season: 'regular' });
+  for (const category of campaignCategories) {
+    app.context.openProductCategory(category);
+    assert.equal(app.location.hash, '#products');
+    assert.match(app.element('#product-results').innerHTML, /Ordinary phone/);
+    assert.equal(app.context.matchesCategory(defaultProducts[0], category), false);
+  }
+});
+
+test('a leftover campaign pill or selected filter normalizes safely when fallback time expires', async () => {
+  const app = await boot({ hash: '#cybermonday' });
+  app.setNow(END);
+  app.context.applyFilters();
+  app.context.renderDeals(defaultProducts);
+  assert.equal(app.location.hash, '#products');
+  assert.match(app.element('#product-results').innerHTML, /Ordinary phone/);
+  assert.doesNotMatch(app.element('#product-results').innerHTML, /Cyber Monday/);
+  for (const category of campaignCategories) {
+    const pill = app.pills.find(p => p.dataset.cat === category);
+    assert.equal(pill.hidden, true);
+    assert.equal(pill.style.display, 'none');
+    pill.events.click();
+    assert.equal(app.location.hash, '#products');
+    assert.match(app.element('#product-results').innerHTML, /Ordinary phone/);
+  }
+});
+
+test('December preserves live HSO price projection and stock without campaign-only substitution', async () => {
+  const regular = { modelId: 'iphone-15', storage: '128GB', color: 'Black', price: 250, oldPrice: null,
+    blackFriday: false, category: 'apple', image: null };
+  const special = { ...regular, color: 'Silver', price: 600, oldPrice: 750, blackFriday: true };
+  const inventory = { schemaVersion: 2, models: [{ id: 'iphone-15', name: 'iPhone 15' }], variants: [regular], units: [
+    { ...regular, serial: 'REGULAR001', status: 'available' }, { ...special, serial: 'SPECIAL001', status: 'available' }
+  ] };
+  const snapshot = structuredClone(inventory);
+  const app = await boot({ season: 'christmas', hash: '#cybermonday', inventory });
+  assert.match(app.element('#product-results').innerHTML, /From XCG 250/);
+  assert.doesNotMatch(app.element('#product-results').innerHTML, /Cyber Monday|From XCG 600/);
+  await app.focus();
+  assert.match(app.element('#product-results').innerHTML, /From XCG 250/);
+  assert.deepEqual(inventory, snapshot);
+});
+
+test('main-store gift-card prices use the gift-store server date before the sale expires', async () => {
+  const product = { name: 'Apple Gift Card $10', giftCardName: 'Apple Gift Card $10', category: 'giftcards', price: 35 };
+  const giftCatalog = { config: { sale: { enabled: true, percent: 5, startDate: '2026-11-23', endDate: '2026-11-30', categories: ['Apple'] } },
+    storeStatus: { mode: 'night', closed: false, serverNow: new Date(END - 1).toISOString() },
+    products: [{ cat: 'Apple', name: 'Apple Gift Card $10', price: 35 }] };
+  const app = await boot({ season: 'cyber', now: END + 86400000, products: [product], giftCatalog });
+  assert.match(app.element('#product-results').innerHTML, /XCG 33\.25/);
+  assert.match(app.element('#product-results').innerHTML, /XCG 35/);
+});
+
+test('the retired campaign scooter link opens the current motor category on arrival and hash navigation', async () => {
+  const products = [...defaultProducts, { name: 'Trophy scooter', category: 'motor', price: 3000 }];
+  const app = await boot({ season: 'christmas', hash: '#cat-motor', products });
+  assert.match(app.element('#product-results').innerHTML, /Trophy scooter/);
+  assert.doesNotMatch(app.element('#product-results').innerHTML, /Ordinary phone|Cyber Monday/);
+  await app.hash('#cat-samsung');
+  assert.match(app.element('#product-results').innerHTML, /Ordinary phone/);
+  assert.doesNotMatch(app.element('#product-results').innerHTML, /Trophy scooter/);
+  await app.hash('#cat-motor');
+  assert.match(app.element('#product-results').innerHTML, /data-product-price="3000"/);
+});

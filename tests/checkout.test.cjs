@@ -63,6 +63,34 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
+test('a seasonal refresh blocks new checkout and submission until the current storefront reloads', async () => {
+  const h = harness();
+  let current = false;
+  h.context.window.CCStorefrontLifecycle = { requireCurrent: () => current };
+  h.api.openCheckout('Test phone', 174);
+  assert.equal(h.get('checkout-modal').classList.contains('visible'), false);
+  current = true;
+  h.open();
+  current = false;
+  await h.submit();
+  assert.equal(h.popups.length, 0);
+  assert.equal(h.emails.length, 0);
+});
+
+test('availability validation that crosses the seasonal boundary cannot submit a stale checkout', async () => {
+  const h = harness(), available = deferred();
+  let current = true;
+  h.context.window.CCStorefrontLifecycle = { requireCurrent: () => current };
+  h.open({ validateAvailability: () => available.promise });
+  const submitted = h.submit();
+  current = false;
+  available.resolve(true);
+  await submitted;
+  assert.equal(h.popups.length, 0);
+  assert.equal(h.emails.length, 0);
+  assert.equal(h.get('checkout-form').hidden, false);
+});
+
 test('both published tokens use the supplied Ethereum wallet, 1.74 rate and no added fee', () => {
   const h = harness();
   assert.deepEqual(Array.from(h.get('checkout-method').children, item => item.value), ['sentoo', 'suave', 'USDT', 'USDC']);
@@ -395,3 +423,4 @@ test('availability requires explicit success and preserves returned failure mess
     assert.match(h.get('checkout-error').textContent, typeof result === 'string' ? /reserved/ : /not available/);
   }
 });
+

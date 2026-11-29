@@ -1,0 +1,47 @@
+import { CHRISTMAS_START, renderStorefront, stampCampaign, stampSeasonalPage, retireHSOCampaign } from '../shared/storefront-season.mjs';
+import { retireScooterCampaign } from '../shared/scooter-season.mjs';
+
+const NO_STORE = { 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' };
+const HOME = new Set(['/', '/index', '/index.html']);
+const SCOOTERS = new Set(['/scooters', '/scooters/index.html']);
+const HSO = new Set(['/hso', '/hso/index.html']);
+
+export default async function storefrontSeason(request, context) {
+  if (!['GET', 'HEAD'].includes(request.method)) return;
+  // The existing regional gate owns Nigeria routing, regardless of edge ordering.
+  if (context.geo?.country?.code === 'NG') return;
+  let path;
+  try { path = decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, '') || '/'; }
+  catch { return new Response('Invalid URL', { status: 400, headers: NO_STORE }); }
+  const campaign = /^\/(?:cybermonday|blackfriday)(?:\/.*)?$/.test(path) &&
+    (!path.split('/').pop().includes('.') || path.endsWith('.html'));
+  const secondary = SCOOTERS.has(path) || HSO.has(path);
+  if (!HOME.has(path) && !campaign && !secondary) return;
+  if (campaign && Date.now() >= CHRISTMAS_START) {
+    return new Response(null, { status: 302, headers: { ...NO_STORE, Location: '/#products' } });
+  }
+  const response = await context.next();
+  // Preserve regional redirects, unavailable pages, and non-HTML responses.
+  if (response.status !== 200 || !(response.headers.get('Content-Type') || '').includes('text/html')) return response;
+  const html = request.method === 'HEAD' ? null : await response.text();
+  const now = Date.now();
+  if (campaign && now >= CHRISTMAS_START) {
+    return new Response(null, { status: 302, headers: { ...NO_STORE, Location: '/#products' } });
+  }
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(NO_STORE)) headers.set(name, value);
+  for (const name of ['ETag', 'Content-Length', 'Content-Encoding', 'Last-Modified']) headers.delete(name);
+  let body = html;
+  if (html !== null) {
+    if (secondary) {
+      if (now >= CHRISTMAS_START) body = SCOOTERS.has(path) ? retireScooterCampaign(body) : retireHSOCampaign(body);
+      body = stampSeasonalPage(body, now);
+    } else body = (campaign ? stampCampaign : renderStorefront)(body, now);
+  }
+  return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
+export const config = {
+  path: ['/', '/index', '/index.html', '/cybermonday', '/cybermonday/*', '/blackfriday', '/blackfriday/*', '/scooters', '/scooters/', '/scooters/index.html', '/hso', '/hso/', '/hso/index.html'],
+  onError: 'fail'
+};
