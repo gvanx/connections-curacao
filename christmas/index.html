@@ -20,8 +20,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/christmas/christmas.css">
-  <script src="/christmas/christmas.js" defer></script>
+  <link rel="stylesheet" href="/christmas/christmas.css?v=20261202-checkout">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
+  <script src="/js/checkout.js?v=2026-11-07-suave" defer></script>
+  <script src="/christmas/christmas.js?v=20261202-checkout" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -41,7 +43,7 @@
         <h1 id="hero-title">Christmas<br>comes with<br><em>specials.</em></h1>
         <p class="hero-description">Something for your home. Something for someone you love. Unwrap this week’s offers at Connections.</p>
         <div class="hero-actions">
-          <a class="button" href="#specials">Unwrap the offers</a>
+          <a class="button" href="#specials">Shop the specials</a>
           <a class="button button-ghost" href="#visit">Find your store</a>
         </div>
         <p class="hero-note">Punda &amp; Otrobanda · Curaçao</p>
@@ -61,7 +63,8 @@
         <div><p class="eyebrow">THE WEEK 1 COLLECTION</p><h2 id="offers-title">Good things.<br><em>Great little prices.</em></h2></div>
         <p>Four reasons to celebrate.<br>All prices in XCG.</p>
       </div>
-      <p class="campaign-ended" id="campaign-ended" role="status" hidden>This week’s promotion has ended. These are the December 1–7 offers. Ask our team for current prices and availability.</p>
+      <p class="campaign-ended" id="campaign-ended" role="status" hidden><span id="campaign-status">This week’s promotion has ended.</span> <a href="/#products">Shop current products</a>.</p>
+      <noscript><p class="offer-notice">Enable JavaScript to buy online, or call <a href="tel:+59996782619">+599 9 678 2619</a> to place an order.</p></noscript>
       <div class="offer-grid">
         <article class="offer-card" aria-labelledby="blender-title">
           <div class="product-art">
@@ -74,7 +77,7 @@
             <p class="product-detail">Model BKPB6076GY</p>
             <div class="price-line"><strong><small>XCG</small> 59</strong><del><span class="sr-only">Previously </span>XCG 85</del></div>
             <p class="product-note">Your next kitchen companion.</p>
-            <a class="button button-card offer-link" href="https://wa.me/59996782619?text=Hi%20Connections!%20I%27m%20interested%20in%20the%20Christmas%20Week%201%20Blender%20BKPB6076GY%20at%20XCG%2059%20(December%201-7).%20Is%20it%20available%3F" data-product="Blender BKPB6076GY">Ask about this offer<span class="sr-only">: blender at XCG 59</span></a>
+            <button class="button button-card offer-buy" type="button" data-offer-id="blender" aria-label="Buy blender for XCG 59" disabled>Buy now · XCG 59</button>
           </div>
         </article>
         <article class="offer-card" aria-labelledby="tv-title">
@@ -88,7 +91,7 @@
             <p class="product-detail">Model TV-954432H</p>
             <div class="price-line"><strong><small>XCG</small> 175</strong><del><span class="sr-only">Previously </span>XCG 399</del></div>
             <p class="product-note gift-note">Includes 2 free remote controls + 1 free wall mount</p>
-            <a class="button button-card offer-link" href="https://wa.me/59996782619?text=Hi%20Connections!%20I%27m%20interested%20in%20the%20Christmas%20Week%201%2032-inch%20Premier%20Smart%20TV%20TV-954432H%20at%20XCG%20175%20with%202%20free%20remote%20controls%20and%201%20free%20wall%20mount%20(December%201-7).%20Is%20it%20available%3F" data-product="32-inch Premier Smart TV TV-954432H">Ask about this offer<span class="sr-only">: TV at XCG 175</span></a>
+            <button class="button button-card offer-buy" type="button" data-offer-id="tv" aria-label="Buy 32-inch Premier Smart TV for XCG 175" disabled>Buy now · XCG 175</button>
           </div>
         </article>
         <article class="offer-card" aria-labelledby="washer-title">
@@ -102,7 +105,7 @@
             <p class="product-detail">Model LAV-92922T2C11B</p>
             <div class="price-line"><strong><small>XCG</small> 349</strong><del><span class="sr-only">Previously </span>XCG 490</del></div>
             <p class="product-note">A fresh start for laundry day.</p>
-            <a class="button button-card offer-link" href="https://wa.me/59996782619?text=Hi%20Connections!%20I%27m%20interested%20in%20the%20Christmas%20Week%201%2011%20kg%20washing%20machine%20LAV-92922T2C11B%20at%20XCG%20349%20(December%201-7).%20Is%20it%20available%3F" data-product="11 kg washing machine LAV-92922T2C11B">Ask about this offer<span class="sr-only">: washing machine at XCG 349</span></a>
+            <button class="button button-card offer-buy" type="button" data-offer-id="washer" aria-label="Buy 11 kg washing machine for XCG 349" disabled>Buy now · XCG 349</button>
           </div>
         </article>
         <article class="offer-card" aria-labelledby="phone-title">
@@ -116,11 +119,11 @@
             <p class="product-detail">128 GB storage</p>
             <div class="price-line"><strong><small>XCG</small> 399</strong><del><span class="sr-only">Previously </span>XCG 499</del></div>
             <p class="product-note gift-note">Free case included</p>
-            <a class="button button-card offer-link" href="https://wa.me/59996782619?text=Hi%20Connections!%20I%27m%20interested%20in%20the%20Christmas%20Week%201%20Samsung%20A17%20128GB%20at%20XCG%20399%20with%20a%20free%20case%20(December%201-7).%20Is%20it%20available%3F" data-product="Samsung A17 128GB">Ask about this offer<span class="sr-only">: Samsung A17 at XCG 399</span></a>
+            <button class="button button-card offer-buy" type="button" data-offer-id="phone" aria-label="Buy Samsung A17 128GB for XCG 399" disabled>Buy now · XCG 399</button>
           </div>
         </article>
       </div>
-      <p class="offer-notice">Week 1 · December 1–7, 2026. Contact your store to confirm availability.</p>
+      <p class="offer-notice">Week 1 · December 1–7, 2026. Buy online with free pickup or delivery for XCG 35.</p>
     </section>
 
     <section class="poster-section container" aria-label="Original promotion flyer">
@@ -137,5 +140,44 @@
     <section class="follow-section container" aria-labelledby="follow-title"><p class="eyebrow">KEEP THE CHRISTMAS SPIRIT GOING</p><h2 id="follow-title">Stay in the <em>holiday loop.</em></h2><p>Join our WhatsApp group for more Connections offers and store news.</p><a class="button" href="https://chat.whatsapp.com/IVFg1kg3DWd57q9JELXiQ8">Join our WhatsApp group</a></section>
   </main>
   <footer class="site-footer container"><a class="brand" href="/">connections<span>.</span></a><p>Christmas in Curaçao, with Connections.</p><a href="/">Explore the store</a></footer>
+
+  <div id="checkout-modal" class="checkout-overlay" hidden>
+    <div class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <button id="checkout-close" class="checkout-close" type="button" aria-label="Close checkout">×</button>
+      <p class="eyebrow">CHRISTMAS WEEK 1</p>
+      <h3 id="checkout-title" class="checkout-title">Make it yours.</h3>
+      <div class="checkout-lines">
+        <div class="checkout-line"><span>Product</span><strong id="checkout-product"></strong></div>
+        <div class="checkout-line"><span>Product price</span><strong id="checkout-base">XCG 0</strong></div>
+        <div class="checkout-line" hidden><span>Payment type</span><strong id="checkout-type">Full</strong></div>
+        <div class="checkout-line" hidden><span>Pay now</span><strong id="checkout-pay-now">XCG 0</strong></div>
+        <div class="checkout-line"><span>Delivery fee</span><strong id="checkout-fee">XCG 0</strong></div>
+        <div class="checkout-line"><span>Payment fee</span><strong id="checkout-payment-fee">XCG 0.00</strong></div>
+        <div class="checkout-line total"><span>Total</span><strong id="checkout-total">XCG 0</strong></div>
+      </div>
+      <form id="checkout-form">
+        <input type="radio" name="checkout-payment" value="full" checked hidden>
+        <label class="checkout-label" for="checkout-name">Your name</label>
+        <input id="checkout-name" class="checkout-input" type="text" autocomplete="name" placeholder="Your name" required>
+        <label class="checkout-label" for="checkout-phone">WhatsApp number</label>
+        <input id="checkout-phone" class="checkout-input" type="tel" autocomplete="tel" placeholder="e.g. +599 9 678 2619" required>
+        <fieldset class="checkout-options"><legend class="checkout-label">Pickup or delivery</legend>
+          <label class="checkout-radio"><input type="radio" name="checkout-delivery" value="pickup" checked> Free store pickup</label>
+          <label class="checkout-radio"><input type="radio" name="checkout-delivery" value="delivery"> Delivery (+XCG 35)</label>
+        </fieldset>
+        <div id="checkout-address-wrap" style="display:none">
+          <label class="checkout-label" for="checkout-address">Delivery address</label>
+          <input id="checkout-address" class="checkout-input" type="text" autocomplete="street-address" placeholder="Street, area, house number">
+        </div>
+        <label class="checkout-label" for="checkout-method">Payment method</label>
+        <select id="checkout-method" class="checkout-input"><option value="sentoo">Sentoo — local bank</option></select>
+        <p id="checkout-quote" class="checkout-quote" aria-live="polite"></p>
+        <label class="checkout-terms"><input id="checkout-terms" type="checkbox" required><span>I agree to share this order information for confirmation and delivery.</span></label>
+        <div id="checkout-error" class="checkout-error" role="alert"></div>
+        <button type="submit" class="button checkout-submit">Continue to payment</button>
+      </form>
+      <div id="checkout-confirmation" class="checkout-confirmation" hidden></div>
+    </div>
+  </div>
 </body>
 </html>
