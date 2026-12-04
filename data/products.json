@@ -221,27 +221,6 @@
     "blackFriday": true
   },
   {
-    "name": "iPhone 17 256GB White (17aPun)",
-    "suffix": "Active",
-    "price": 1850,
-    "category": "apple",
-    "featured": false,
-    "sku": "17aPun",
-    "imageUnavailable": true,
-    "activeNote": "Activated. Warranty valid until 28 July 2027.",
-    "spec": "White · 256GB · 100% battery health · Warranty until 28 July 2027",
-    "specifications": {
-      "Storage": "256GB",
-      "Color": "White",
-      "Condition": "Active",
-      "Battery health": "100%",
-      "Warranty": "Until 28 July 2027",
-      "Stock reference": "17aPun"
-    },
-    "addedAt": "2026-12-01T20:10:00Z",
-    "newArrival": true
-  },
-  {
     "name": "iPhone 17 Pro",
     "suffix": "",
     "price": 2750,
