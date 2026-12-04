@@ -40,7 +40,6 @@
     "hsoStorage": "256GB",
     "blackFriday": true,
     "addedAt": "2026-11-19T19:16:10.707Z",
-    "newArrival": true,
     "image": "/img/products/hso-iphone-13-pro-gold.jpg"
   },
   {
@@ -76,7 +75,6 @@
     "hsoStorage": "128GB",
     "blackFriday": true,
     "addedAt": "2026-11-19T19:16:10.707Z",
-    "newArrival": true,
     "image": "/img/products/hso-iphone-14-pro-max-silver.jpg"
   },
   {
@@ -111,7 +109,6 @@
     "hsoModel": "iphone-15-pro",
     "hsoStorage": "256GB",
     "addedAt": "2026-11-19T19:16:10.707Z",
-    "newArrival": true,
     "image": "/img/products/hso-iphone-15-pro-black-titanium.jpg"
   },
   {
@@ -301,8 +298,7 @@
       "Color": "Gray",
       "Battery health": "98%"
     },
-    "addedAt": "2026-11-19T22:20:30.793Z",
-    "newArrival": true
+    "addedAt": "2026-11-19T22:20:30.793Z"
   },
   {
     "name": "MacBook Neo 256GB/8GB",
@@ -1000,7 +996,6 @@
     },
     "inquiryOnly": false,
     "addedAt": "2026-11-19T13:46:36.434Z",
-    "newArrival": true,
     "image": "ac-catalog.webp",
     "blackFridayAppliance": true,
     "applianceGroup": "cooling"
@@ -1021,7 +1016,6 @@
     },
     "inquiryOnly": false,
     "addedAt": "2026-11-19T13:46:36.434Z",
-    "newArrival": true,
     "image": "ac-catalog.webp",
     "blackFridayAppliance": true,
     "applianceGroup": "cooling"
@@ -1042,7 +1036,6 @@
     },
     "inquiryOnly": false,
     "addedAt": "2026-11-19T13:46:36.434Z",
-    "newArrival": true,
     "image": "ac-catalog.webp",
     "blackFridayAppliance": true,
     "applianceGroup": "cooling"
@@ -1063,7 +1056,6 @@
     },
     "inquiryOnly": false,
     "addedAt": "2026-11-19T13:46:36.434Z",
-    "newArrival": true,
     "image": "ac-catalog.webp",
     "blackFridayAppliance": true,
     "applianceGroup": "cooling"
