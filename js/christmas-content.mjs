@@ -4,7 +4,7 @@ export const CHRISTMAS_HERO = `<section id="hero" class="container" aria-labelle
     <p class="eyebrow christmas-eyebrow"><span aria-hidden="true">✦</span> CHRISTMAS AT CONNECTIONS</p>
     <h1 id="home-christmas-title">A little gift.<br><span>A lot of joy.</span></h1>
     <p class="hero-subtitle">From phones and headphones to home upgrades and gift cards. Find something they’ll love at Connections.</p>
-    <div class="hero-ctas"><a class="btn-primary" href="/christmas/">Shop weekly specials</a><a class="text-link" href="#gift-cards" data-cat="giftcards">Explore gift cards</a></div>
+    <div class="hero-ctas"><a class="btn-primary" href="/christmas/">Shop weekly specials</a><a class="text-link" href="https://giftcard.connectionscuracao.net/">Explore gift cards</a></div>
     <p class="christmas-gift-note">For their wish list. And your little surprises.</p>
     <div class="hero-local"><span class="local-mark" aria-hidden="true">C.</span><p><strong>Holiday joy. Local connections.</strong><br>Punda &amp; Otrobanda · Since 1998</p></div>
   </div>
