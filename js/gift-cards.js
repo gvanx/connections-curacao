@@ -26,10 +26,15 @@
       if (!isGiftCard(product)) return product;
       const item = { ...product, price: null, inquiryOnly: true, giftCardStatus: store === undefined ? 'loading' : 'unavailable' };
       delete item.oldPrice;
-      if (!valid || !open || store.storeStatus.closed) return item;
+      if (!valid) return item;
       const matches = store.products.filter(p => p && p.cat === 'Apple' && p.name === product.giftCardName);
       if (matches.length !== 1 || !Number.isFinite(matches[0].price) || matches[0].price <= 0) return item;
       const source = matches[0];
+      // Trust explicit stock-out even when the proxy omits store hours metadata.
+      if (!open || store.storeStatus.closed) {
+        if (source.soldOut === true) item.giftCardStatus = 'sold-out';
+        return item;
+      }
       let price = source.price, oldPrice = source.originalPrice || null;
       // Match the digital store's rounding and per-product sale opt-out.
       if (saleActive(sale, now) && (!Array.isArray(sale.categories) || sale.categories.length === 0 || sale.categories.includes(source.cat)) && !oldPrice && !source.noSale) {
