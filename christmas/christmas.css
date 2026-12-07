@@ -281,3 +281,11 @@ select.checkout-input { appearance: none; padding-right: 40px; background-image:
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+/* Week 2 uses the supplied poster for consistent product photography. */
+.week-two-crop { width: 100%; max-width: 438px; height: auto; aspect-ratio: 438 / 223; }
+.product-art .week-two-crop img { width: 246.575342%; }
+.crop-neo img { left: -16.21%; top: -157.40%; }
+.crop-s26 img { left: -131.05%; top: -157.40%; }
+.crop-clipper img { left: -16.21%; top: -360.09%; }
+.crop-fridge img { left: -131.05%; top: -360.09%; }

@@ -5,7 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'christmas/index.html'), 'utf8');
+const weekOneHtml = fs.readFileSync(path.join(root, 'christmas/index.html'), 'utf8');
+const html = weekOneHtml;
 const checkoutSource = fs.readFileSync(path.join(root, 'js/checkout.js'), 'utf8');
 const campaignSource = fs.readFileSync(path.join(root, 'christmas/christmas.js'), 'utf8');
 const START = Date.parse('2026-12-01T00:00:00-04:00');
@@ -21,7 +22,8 @@ function attributes(tag) {
   return Object.fromEntries([...tag.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map(match => [match[1], match[2] ?? '']));
 }
 
-function harness(now = START + 86400000) {
+function harness(now = START + 86400000, { html: overrideHtml = weekOneHtml, script = campaignSource } = {}) {
+  const html = overrideHtml;
   let currentTime = now;
   const nodes = new Map();
   const emails = [], popups = [], intervals = [], documentEvents = new Map();
@@ -121,7 +123,7 @@ function harness(now = START + 86400000) {
     setInterval(callback) { intervals.push(callback); return intervals.length; }
   });
   vm.runInContext(checkoutSource + '\nglobalThis.checkoutTestAPI = { getCheckoutTotals, closeCheckout, updateCheckoutSummary };', context);
-  vm.runInContext(campaignSource, context);
+  vm.runInContext(script, context);
   function buy(id) {
     const button = buyButtons.find(button => button.dataset.offerId === id);
     assert(button, `Offer ${id} is missing its real HTML button`);
@@ -244,3 +246,38 @@ test('midnight crossed during awaited availability validation blocks payment and
   assert.match(h.get('checkout-error').textContent, /promotion has ended/);
   assert.equal(h.submitButton.disabled, false, 'The shared validation lock must restore the form');
 });
+
+const weekTwo = {
+  html: fs.readFileSync(path.join(root, 'christmas/week-2/index.html'), 'utf8'),
+  script: fs.readFileSync(path.join(root, 'christmas/week-2/checkout.js'), 'utf8')
+};
+const secondEnd = Date.parse('2026-12-15T04:00:00Z');
+for (const [id, price, label] of [
+  ['neo', 1675, /MacBook Neo/], ['s26', 2189, /Galaxy S26 Ultra.*free case/],
+  ['clipper', 19, /SN-7571/], ['fridge', 1049, /NV-9013R2V143TN1/]
+]) {
+  test(`Week 2 ${id}: live at local midnight, checkout matches flyer, closes on Dec 15`, async () => {
+    const h = harness(END - 1, weekTwo);
+    assert(h.buyButtons.every(button => button.disabled));
+    assert.match(h.get('campaign-status').textContent, /starts December 8/);
+    h.setNow(END);
+    h.refresh();
+    h.buy(id);
+    assert.equal(h.totals().total, price);
+    assert.match(h.get('checkout-product').textContent, /^Christmas Week 2/);
+    assert.match(h.get('checkout-product').textContent, label);
+    h.fill('delivery');
+    assert.equal(h.totals().total, price + 35);
+    await h.submit();
+    assert.equal(h.popups[0][0], `https://sentoo.pro/connections-curacao/${(price + 35) * 100}`);
+    assert.equal(h.emails.length, 1);
+    const closing = harness(secondEnd - 1, weekTwo);
+    closing.buy(id);
+    closing.fill();
+    closing.setNow(secondEnd);
+    await closing.submit();
+    assert.equal(closing.popups.length, 0);
+    assert.equal(closing.emails.length, 0);
+    assert.match(closing.get('checkout-error').textContent, /promotion has ended/);
+  });
+}

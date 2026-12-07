@@ -137,3 +137,23 @@ test('regional redirects and non-200 upstream responses remain owned by their ex
     assert.equal(await seasonalEdge(request('/'), { next: async () => expected }), expected);
   }
 });
+
+test('Christmas Week 2 cuts over at Curaçao midnight without caching Week 1 or redirecting assets', async t => {
+  let now = Date.parse('2026-12-08T04:00:00Z') - 1;
+  t.mock.method(Date, 'now', () => now);
+  const ctx = upstream('Week 1 page');
+  assert.equal(await (await seasonalEdge(request('/christmas/'),ctx)).text(), 'Week 1 page');
+  assert.equal((await seasonalEdge(request('/christmas/week-2/'),ctx)).headers.get('Location'), '/christmas/');
+  now += 1;
+  for (const alias of ['/christmas', '/christmas/', '/christmas/index.html']) {
+    const res = await seasonalEdge(request(alias),ctx);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('Location'), '/christmas/week-2/');
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+  }
+  assert.equal(await (await seasonalEdge(request('/christmas/?week=1'),ctx)).text(), 'Week 1 page');
+  assert.equal(await (await seasonalEdge(request('/christmas/week-2/'),upstream('Week 2 page'))).text(), 'Week 2 page');
+  assert.equal(await seasonalEdge(request('/christmas/assets/week-2-flyer.jpg'),{}), undefined);
+  now = Date.parse('2026-12-15T04:00:00Z');
+  assert.equal((await seasonalEdge(request('/christmas/'),ctx)).headers.get('Location'), '/#products');
+});
