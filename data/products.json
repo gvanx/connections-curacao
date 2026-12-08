@@ -218,14 +218,6 @@
     "blackFriday": true
   },
   {
-    "name": "iPhone 17 Pro",
-    "suffix": "",
-    "price": 2750,
-    "category": "apple",
-    "featured": false,
-    "image": "iphone-17-pro-model.jpg"
-  },
-  {
     "name": "iPhone 17 Pro Max eSIM",
     "suffix": "",
     "price": 2889,
