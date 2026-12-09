@@ -1448,7 +1448,6 @@
     "image": "/img/products/tv-catalog.webp",
     "inquiryOnly": false,
     "addedAt": "2026-11-25T18:32:52.607Z",
-    "newArrival": true,
     "imagePlaceholder": true
   },
   {
@@ -2014,8 +2013,7 @@
     "spec": "Hair clipper",
     "image": "/img/products/blackfriday-appliances/sn-023.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Hair Clipper SN 025",
@@ -2032,8 +2030,7 @@
     "spec": "Hair clipper",
     "image": "/img/products/blackfriday-appliances/sn-025.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Hair Clipper SN 026",
@@ -2051,7 +2048,6 @@
     "image": "/img/products/blackfriday-appliances/clipper-placeholder.svg",
     "inquiryOnly": false,
     "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true,
     "imagePlaceholder": true
   },
   {
@@ -2069,8 +2065,7 @@
     "spec": "Shaver",
     "image": "/img/products/blackfriday-appliances/dl-9258.webp",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Hair Clipper SN 138",
@@ -2088,7 +2083,6 @@
     "image": "/img/products/blackfriday-appliances/clipper-placeholder.svg",
     "inquiryOnly": false,
     "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true,
     "imagePlaceholder": true
   },
   {
@@ -2106,8 +2100,7 @@
     "spec": "Hair clipper",
     "image": "/img/products/blackfriday-appliances/sn-107.webp",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Shaver DL 9272",
@@ -2124,8 +2117,7 @@
     "spec": "Shaver",
     "image": "/img/products/blackfriday-appliances/dl-9272.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Mini Chopper BKMC 7003",
@@ -2142,8 +2134,7 @@
     "spec": "Mini chopper",
     "image": "/img/products/blackfriday-appliances/bkmc-7003.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Sandwich Maker BKSM 9817",
@@ -2161,7 +2152,6 @@
     "image": "/img/products/blackfriday-appliances/sandwich-maker-placeholder.svg",
     "inquiryOnly": false,
     "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true,
     "imagePlaceholder": true
   },
   {
@@ -2179,8 +2169,7 @@
     "spec": "2-slice sandwich maker",
     "image": "/img/products/blackfriday-appliances/bksm-002.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Sandwich Maker BKSM 021",
@@ -2197,8 +2186,7 @@
     "spec": "Sandwich maker",
     "image": "/img/products/blackfriday-appliances/bksm-021.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Table Blender BKPTB 2334 BK",
@@ -2215,8 +2203,7 @@
     "spec": "Table blender · Multiple colors",
     "image": "/img/products/blackfriday-appliances/bkptb-2334-bk.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Personal Blender (Bullet) BKPB 6076",
@@ -2233,8 +2220,7 @@
     "spec": "Personal blender · Mixed colors",
     "image": "/img/products/blackfriday-appliances/bkpb-6076.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "18-inch Stand Fan BK18SF 9917",
@@ -2251,8 +2237,7 @@
     "spec": "18-inch stand fan",
     "image": "/img/products/blackfriday-appliances/bk18sf-9917.jpg",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Titanium Hair Straightener BHS 10461",
@@ -2269,8 +2254,7 @@
     "spec": "Titanium hair straightener",
     "image": "/img/products/blackfriday-appliances/bhs-10461.png",
     "inquiryOnly": false,
-    "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true
+    "addedAt": "2026-11-25T18:02:05.042Z"
   },
   {
     "name": "Blaupunkt 12,000 BTU Inverter AC BKAC 12 K 9652",
@@ -2288,7 +2272,6 @@
     "image": "/img/products/blackfriday-appliances/airco-placeholder.svg",
     "inquiryOnly": false,
     "addedAt": "2026-11-25T18:02:05.042Z",
-    "newArrival": true,
     "imagePlaceholder": true
   }
 ]
