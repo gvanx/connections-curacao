@@ -87,7 +87,7 @@
     };
 
     const CATEGORY_ORDER = ['apple', 'samsung', 'phones', 'tvs', 'laptops', 'acs', 'appliances', 'motor', 'other', 'giftcards'];
-    const PRODUCTS_DATA_VERSION = '2026-12-11-variant-prices';
+    const PRODUCTS_DATA_VERSION = '2026-12-11-remove-watch11';
     const { isNewArrival, isBackInStock, nextChangeAt } = NewArrivals;
 
     function waLink(name, price) {
@@ -566,10 +566,12 @@
       }
       syncCategoryPills();
       const q = filterState.search.trim().toLowerCase();
+      const terms = q.split(/[\s/]+/).filter(Boolean);
       const source = ['blackfriday', 'blackfriday-electronics'].includes(filterState.category) ? ALL_PRODUCTS.map(HSOAvailability.campaignProduct) : ALL_PRODUCTS;
       let list = source.filter(p => {
-        const name = [p.name, p.suffix, p.spec, p.model, p.sku, ...Object.values(p.specifications || {})].filter(Boolean).join(' ').toLowerCase();
-        if (q && !name.includes(q)) return false;
+        const fields = [p.name, p.suffix, p.spec, p.model, p.sku, ...Object.values(p.specifications || {})]
+          .filter(Boolean).map(value => String(value).toLowerCase().replace(/\s+/g, ''));
+        if (!terms.every(term => fields.some(value => value.includes(term)))) return false;
         if (filterState.category !== 'all' && !matchesCategory(p, filterState.category)) return false;
         if (!PRICE_BUCKETS[filterState.price](p)) return false;
         return true;

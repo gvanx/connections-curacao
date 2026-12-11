@@ -391,14 +391,6 @@
     "spec": "USB-C model"
   },
   {
-    "name": "Apple Watch 11 46mm",
-    "suffix": "",
-    "price": 1090,
-    "category": "apple",
-    "featured": false,
-    "image": "apple-watch-series-11-model.jpg"
-  },
-  {
     "name": "Apple Watch 12 42mm",
     "suffix": "",
     "price": 1090,
@@ -426,7 +418,7 @@
   {
     "name": "Apple Watch SE 3 40mm",
     "suffix": "",
-    "price": null,
+    "price": 690,
     "category": "apple",
     "featured": false,
     "image": "/img/products/apple-watch-se-3-model.png",
@@ -435,15 +427,12 @@
     "specifications": {
       "Case size": "40mm",
       "Colors": "Midnight AI Navy / Starlight"
-    },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price"
+    }
   },
   {
     "name": "Apple Watch SE 3 44mm",
     "suffix": "",
-    "price": null,
+    "price": 790,
     "category": "apple",
     "featured": false,
     "image": "/img/products/apple-watch-se-3-model.png",
@@ -452,10 +441,7 @@
     "specifications": {
       "Case size": "44mm",
       "Colors": "Starlight"
-    },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price"
+    }
   },
   {
     "name": "AirPods 4",

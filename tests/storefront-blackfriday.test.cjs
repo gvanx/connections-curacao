@@ -54,6 +54,35 @@ async function boot(hash = '#blackfriday', suppliedProducts) {
   return { element, pills, location, windowEvents, flushSearch() { searchDebounce?.(); } };
 }
 
+test('search finds spaced model names from compact, reordered and slash-separated queries', async () => {
+  const h = await boot('#products', [
+    { name: 'Apple Watch SE 3 40mm', category: 'apple', price: 690 },
+    { name: 'Apple Watch SE 3 44mm', category: 'apple', price: 790 },
+    { name: 'Apple Watch 12 46mm', category: 'apple', price: 1390 },
+    { name: 'iPhone 17', category: 'apple', price: 2290 }
+  ]);
+  const search = h.element('#product-toolbar #pf-search');
+  for (const query of ['se3', 'SE 3', 'watch se3', 'se3/watch']) {
+    search.value = query;
+    search.events.input();
+    h.flushSearch();
+    const html = h.element('#product-results').innerHTML;
+    assert.match(html, /2 results/, query);
+    assert.match(html, /Apple Watch SE 3 40mm/, query);
+    assert.match(html, /Apple Watch SE 3 44mm/, query);
+    assert.doesNotMatch(html, /Watch 12|iPhone 17/, query);
+  }
+  search.value = 'watch';
+  search.events.input();
+  h.flushSearch();
+  assert.match(h.element('#product-results').innerHTML, /3 results/);
+  search.value = 'se3 40mm';
+  search.events.input();
+  h.flushSearch();
+  assert.match(h.element('#product-results').innerHTML, /1 result/);
+  assert.doesNotMatch(h.element('#product-results').innerHTML, /SE 3 44mm/);
+});
+
 test('Cyber Monday deep link selects only explicitly tagged offers with checkout enabled for authorized aircos', async () => {
   const h = await boot();
   const html = h.element('#product-results').innerHTML;
