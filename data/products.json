@@ -238,15 +238,12 @@
   {
     "name": "iPhone 18 Pro",
     "suffix": "",
-    "price": null,
+    "price": 3090,
     "category": "apple",
     "featured": false,
     "image": "/img/products/iphone-18-pro-pair-transparent.png",
     "addedAt": "2026-10-28T23:05:54.626Z",
-    "inStoreSpecial": true,
     "blackFriday": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask about in-store special",
     "specifications": {
       "Storage": "256GB",
       "Colors": "Black / Red"
