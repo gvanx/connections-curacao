@@ -690,7 +690,7 @@
   {
     "name": "Galaxy A37 5G 256GB",
     "suffix": "",
-    "price": null,
+    "price": 889,
     "category": "samsung",
     "featured": false,
     "image": "galaxy-a37-model.jpg",
@@ -701,9 +701,6 @@
       "Connectivity": "5G",
       "Colors": "Gray"
     },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price",
     "addedAt": "2026-12-11T17:42:42.006Z",
     "newArrival": true
   },
@@ -726,7 +723,7 @@
   {
     "name": "Galaxy A57 5G 256GB",
     "suffix": "",
-    "price": null,
+    "price": 1099,
     "category": "samsung",
     "featured": false,
     "image": "galaxy-a57-model.jpg",
@@ -737,9 +734,6 @@
       "Connectivity": "5G",
       "Colors": "Blue / Gray"
     },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price",
     "addedAt": "2026-12-11T17:42:42.006Z",
     "newArrival": true
   },
@@ -906,32 +900,9 @@
     "specifications": {
       "Storage": "128GB",
       "Connectivity": "Wi-Fi only",
-      "Colors": "Black"
+      "Colors": "Black / Gray"
     },
-    "spec": "128GB storage · Wi-Fi only · Black"
-  },
-  {
-    "name": "Galaxy Tab A11+ 5G X236B 128GB",
-    "suffix": "",
-    "price": null,
-    "category": "samsung",
-    "featured": false,
-    "image": "galaxy-tab-a11-plus-model.png",
-    "subcategory": "tablet",
-    "type": "Tablet",
-    "spec": "128GB storage · 5G · Gray",
-    "model": "X236B",
-    "specifications": {
-      "Storage": "128GB",
-      "Connectivity": "5G",
-      "Model": "X236B",
-      "Colors": "Gray"
-    },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price",
-    "addedAt": "2026-12-11T17:42:42.006Z",
-    "newArrival": true
+    "spec": "128GB storage · Wi-Fi only · Black / Gray"
   },
   {
     "name": "Galaxy Buds 4 Pro",
