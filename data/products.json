@@ -499,7 +499,7 @@
   {
     "name": "AirPods Pro 3",
     "suffix": "",
-    "price": null,
+    "price": 690,
     "category": "apple",
     "featured": false,
     "image": "/img/products/airpods-pro-3-model.png",
@@ -507,10 +507,7 @@
     "spec": "White",
     "specifications": {
       "Colors": "White"
-    },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price"
+    }
   },
   {
     "name": "Galaxy A07s",
@@ -530,7 +527,7 @@
   {
     "name": "Galaxy F07 64GB",
     "suffix": "",
-    "price": null,
+    "price": 299,
     "category": "samsung",
     "featured": false,
     "imageUnavailable": true,
@@ -540,9 +537,6 @@
       "Storage": "64GB",
       "Colors": "Green"
     },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price",
     "addedAt": "2026-12-11T17:42:10.201Z",
     "newArrival": true
   },
@@ -587,7 +581,7 @@
   {
     "name": "Galaxy F17 128GB",
     "suffix": "",
-    "price": null,
+    "price": 450,
     "category": "samsung",
     "featured": false,
     "imageUnavailable": true,
@@ -597,9 +591,6 @@
       "Storage": "128GB",
       "Colors": "Black / Blue"
     },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price",
     "addedAt": "2026-12-11T17:42:10.201Z",
     "newArrival": true
   },
@@ -765,7 +756,7 @@
   {
     "name": "Galaxy S26 256GB",
     "suffix": "",
-    "price": null,
+    "price": 1890,
     "category": "samsung",
     "featured": false,
     "imageUnavailable": true,
@@ -775,9 +766,6 @@
       "Storage": "256GB",
       "Colors": "White"
     },
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price",
     "addedAt": "2026-12-11T17:42:10.201Z",
     "newArrival": true
   },
@@ -893,16 +881,13 @@
   {
     "name": "Galaxy Buds 4 Pro",
     "suffix": "",
-    "price": null,
+    "price": 490,
     "category": "samsung",
     "featured": false,
     "imageUnavailable": true,
     "type": "Earbuds",
     "spec": "Wireless earbuds",
     "specifications": {},
-    "pricePending": true,
-    "inquiryOnly": true,
-    "inquiryLabel": "Ask for price",
     "addedAt": "2026-12-11T17:42:10.201Z",
     "newArrival": true
   },
