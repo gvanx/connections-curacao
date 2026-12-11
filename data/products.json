@@ -145,7 +145,12 @@
     "featured": false,
     "image": "iphone-16-model.jpg",
     "blackFriday": true,
-    "oldPrice": 1950
+    "oldPrice": 1950,
+    "specifications": {
+      "Storage": "128GB",
+      "Colors": "Black"
+    },
+    "spec": "128GB storage · Black"
   },
   {
     "name": "iPhone 16 Plus 128GB",
@@ -157,9 +162,10 @@
     "image": "/img/products/iphone-16-plus-model.jpg",
     "blackFriday": true,
     "limited": true,
-    "spec": "128GB storage · Limited supply",
+    "spec": "128GB storage · Black · Limited supply",
     "specifications": {
-      "Storage": "128GB"
+      "Storage": "128GB",
+      "Colors": "Black"
     },
     "addedAt": "2026-11-24T00:26:31.238Z"
   },
@@ -212,7 +218,12 @@
     "price": 2290,
     "category": "apple",
     "featured": true,
-    "image": "iphone-17-model.jpg"
+    "image": "iphone-17-model.jpg",
+    "specifications": {
+      "Storage": "256GB",
+      "Colors": "Black / Purple"
+    },
+    "spec": "256GB storage · Black / Purple"
   },
   {
     "name": "iPhone 17 Pro Max eSIM",
@@ -235,7 +246,12 @@
     "inStoreSpecial": true,
     "blackFriday": true,
     "inquiryOnly": true,
-    "inquiryLabel": "Ask about in-store special"
+    "inquiryLabel": "Ask about in-store special",
+    "specifications": {
+      "Storage": "256GB",
+      "Colors": "Black / Red"
+    },
+    "spec": "256GB storage · Black / Red"
   },
   {
     "name": "iPhone 18 Pro Max 256GB",
@@ -246,7 +262,12 @@
     "image": "/img/products/iphone-18-pro-pair-transparent.png",
     "addedAt": "2026-10-28T23:05:54.626Z",
     "blackFriday": true,
-    "oldPrice": 3990
+    "oldPrice": 3990,
+    "specifications": {
+      "Storage": "256GB",
+      "Colors": "Black / Blue / Red / Silver"
+    },
+    "spec": "256GB storage · Black / Blue / Red / Silver"
   },
   {
     "name": "iPhone 18 Pro Max 512GB",
@@ -255,7 +276,12 @@
     "category": "apple",
     "featured": false,
     "image": "/img/products/iphone-18-pro-pair-transparent.png",
-    "addedAt": "2026-10-28T23:05:54.626Z"
+    "addedAt": "2026-10-28T23:05:54.626Z",
+    "specifications": {
+      "Storage": "512GB",
+      "Colors": "Red / Silver"
+    },
+    "spec": "512GB storage · Red / Silver"
   },
   {
     "name": "iPad 11th 128GB",
@@ -267,7 +293,12 @@
     "subcategory": "tablet",
     "image": "ipad-11th-model.jpg",
     "blackFriday": true,
-    "oldPrice": 1190
+    "oldPrice": 1190,
+    "specifications": {
+      "Storage": "128GB",
+      "Colors": "Blue / White"
+    },
+    "spec": "128GB storage · Blue / White · Limited supply"
   },
   {
     "name": "iPad 11-inch A16 128GB Gray",
@@ -353,7 +384,11 @@
     "price": 250,
     "category": "apple",
     "featured": false,
-    "image": "apple-pencil-model.png"
+    "image": "apple-pencil-model.png",
+    "specifications": {
+      "Connector": "USB-C"
+    },
+    "spec": "USB-C model"
   },
   {
     "name": "Apple Watch 11 46mm",
@@ -380,12 +415,47 @@
     "featured": false,
     "oldPrice": 1490,
     "blackFriday": true,
-    "spec": "46mm case",
+    "spec": "46mm case · Black / Olive",
     "specifications": {
-      "Case size": "46mm"
+      "Case size": "46mm",
+      "Colors": "Black / Olive"
     },
     "addedAt": "2026-11-21T18:13:13.297Z",
     "image": "/img/products/apple-watch-12-46mm.png"
+  },
+  {
+    "name": "Apple Watch SE 3 40mm",
+    "suffix": "",
+    "price": null,
+    "category": "apple",
+    "featured": false,
+    "image": "/img/products/apple-watch-se-3-model.png",
+    "type": "Watch",
+    "spec": "40mm case · Midnight AI Navy / Starlight",
+    "specifications": {
+      "Case size": "40mm",
+      "Colors": "Midnight AI Navy / Starlight"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price"
+  },
+  {
+    "name": "Apple Watch SE 3 44mm",
+    "suffix": "",
+    "price": null,
+    "category": "apple",
+    "featured": false,
+    "image": "/img/products/apple-watch-se-3-model.png",
+    "type": "Watch",
+    "spec": "44mm case · Starlight",
+    "specifications": {
+      "Case size": "44mm",
+      "Colors": "Starlight"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price"
   },
   {
     "name": "AirPods 4",
@@ -394,7 +464,11 @@
     "category": "apple",
     "featured": false,
     "image": "airpods-4-model.jpg",
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Colors": "White"
+    },
+    "spec": "White"
   },
   {
     "name": "AirPods 4 ANC",
@@ -414,7 +488,11 @@
     "image": "/img/products/airpods-5-model.jpg",
     "addedAt": "2026-10-15T20:40:05Z",
     "oldPrice": 550,
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Colors": "White"
+    },
+    "spec": "White"
   },
   {
     "name": "AirPods 5 with Wireless Charging",
@@ -425,7 +503,28 @@
     "image": "/img/products/airpods-5-wireless-charging-model.jpg",
     "addedAt": "2026-10-15T20:40:05Z",
     "oldPrice": 650,
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Colors": "White",
+      "Charging": "Wireless charging"
+    },
+    "spec": "Wireless charging · White"
+  },
+  {
+    "name": "AirPods Pro 3",
+    "suffix": "",
+    "price": null,
+    "category": "apple",
+    "featured": false,
+    "image": "/img/products/airpods-pro-3-model.png",
+    "type": "Earbuds",
+    "spec": "White",
+    "specifications": {
+      "Colors": "White"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price"
   },
   {
     "name": "Galaxy A07s",
@@ -435,7 +534,31 @@
     "featured": false,
     "image": "/img/products/galaxy-a07s-black.png",
     "addedAt": "2026-10-15T20:40:05Z",
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "64GB",
+      "Colors": "Black / Green / Purple"
+    },
+    "spec": "64GB storage · Black / Green / Purple"
+  },
+  {
+    "name": "Galaxy F07 64GB",
+    "suffix": "",
+    "price": null,
+    "category": "samsung",
+    "featured": false,
+    "imageUnavailable": true,
+    "type": "Phone",
+    "spec": "64GB storage · Green",
+    "specifications": {
+      "Storage": "64GB",
+      "Colors": "Green"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price",
+    "addedAt": "2026-12-11T17:42:10.201Z",
+    "newArrival": true
   },
   {
     "name": "Galaxy A08",
@@ -445,7 +568,12 @@
     "featured": false,
     "addedAt": "2026-10-28T23:05:54.626Z",
     "image": "galaxy-a08-model.png",
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "64GB",
+      "Colors": "Blue / Green / White"
+    },
+    "spec": "64GB storage · Blue / Green / White"
   },
   {
     "name": "Galaxy A16",
@@ -463,7 +591,31 @@
     "featured": false,
     "image": "galaxy-a17-model.jpg",
     "oldPrice": 449,
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "128GB",
+      "Colors": "Black / Blue / Gray"
+    },
+    "spec": "128GB storage · Black / Blue / Gray"
+  },
+  {
+    "name": "Galaxy F17 128GB",
+    "suffix": "",
+    "price": null,
+    "category": "samsung",
+    "featured": false,
+    "imageUnavailable": true,
+    "type": "Phone",
+    "spec": "128GB storage · Black / Blue",
+    "specifications": {
+      "Storage": "128GB",
+      "Colors": "Black / Blue"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price",
+    "addedAt": "2026-12-11T17:42:10.201Z",
+    "newArrival": true
   },
   {
     "name": "Galaxy A18 128GB",
@@ -473,9 +625,10 @@
     "featured": false,
     "image": "/img/products/galaxy-a18-model.png",
     "blackFriday": true,
-    "spec": "128GB storage",
+    "spec": "128GB storage · Black / Silver",
     "specifications": {
-      "Storage": "128GB"
+      "Storage": "128GB",
+      "Colors": "Black / Silver"
     },
     "addedAt": "2026-11-24T00:26:31.238Z"
   },
@@ -486,7 +639,13 @@
     "category": "samsung",
     "featured": false,
     "image": "galaxy-a26-model.jpg",
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "128GB",
+      "Colors": "Black",
+      "Connectivity": "5G"
+    },
+    "spec": "128GB storage · 5G · Black"
   },
   {
     "name": "Galaxy A27",
@@ -496,7 +655,13 @@
     "featured": false,
     "landingPage": "https://connectionscuracao.net/galaxya27/",
     "image": "galaxy-a27-model.jpg",
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "128GB",
+      "Colors": "Black",
+      "Connectivity": "5G"
+    },
+    "spec": "128GB storage · 5G · Black"
   },
   {
     "name": "Galaxy A36",
@@ -514,7 +679,33 @@
     "featured": false,
     "image": "galaxy-a37-model.jpg",
     "landingPage": "https://samsungcuracao.com/a37",
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "128GB",
+      "Connectivity": "5G",
+      "Colors": "Black"
+    },
+    "spec": "128GB storage · 5G · Black"
+  },
+  {
+    "name": "Galaxy A37 5G 256GB",
+    "suffix": "",
+    "price": null,
+    "category": "samsung",
+    "featured": false,
+    "image": "galaxy-a37-model.jpg",
+    "type": "Phone",
+    "spec": "256GB storage · 5G · Gray",
+    "specifications": {
+      "Storage": "256GB",
+      "Connectivity": "5G",
+      "Colors": "Gray"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price",
+    "addedAt": "2026-12-11T17:42:42.006Z",
+    "newArrival": true
   },
   {
     "name": "Galaxy A57 5G",
@@ -524,7 +715,33 @@
     "featured": true,
     "image": "galaxy-a57-model.jpg",
     "landingPage": "https://samsungcuracao.com/a57",
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "128GB",
+      "Connectivity": "5G",
+      "Colors": "Blue / Gray"
+    },
+    "spec": "128GB storage · 5G · Blue / Gray"
+  },
+  {
+    "name": "Galaxy A57 5G 256GB",
+    "suffix": "",
+    "price": null,
+    "category": "samsung",
+    "featured": false,
+    "image": "galaxy-a57-model.jpg",
+    "type": "Phone",
+    "spec": "256GB storage · 5G · Blue / Gray",
+    "specifications": {
+      "Storage": "256GB",
+      "Connectivity": "5G",
+      "Colors": "Blue / Gray"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price",
+    "addedAt": "2026-12-11T17:42:42.006Z",
+    "newArrival": true
   },
   {
     "name": "Galaxy S25 FE 128GB",
@@ -543,7 +760,12 @@
     "featured": false,
     "image": "galaxy-s25-fe-model.jpg",
     "oldPrice": 1350,
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "256GB",
+      "Colors": "Black"
+    },
+    "spec": "256GB storage · Black"
   },
   {
     "name": "Galaxy S25 Ultra",
@@ -554,10 +776,30 @@
     "image": "galaxy-s25-ultra-model.jpg",
     "oldPrice": 2390,
     "blackFriday": true,
-    "spec": "256GB storage",
+    "spec": "256GB storage · Blue",
     "specifications": {
-      "Storage": "256GB"
+      "Storage": "256GB",
+      "Colors": "Blue"
     }
+  },
+  {
+    "name": "Galaxy S26 256GB",
+    "suffix": "",
+    "price": null,
+    "category": "samsung",
+    "featured": false,
+    "imageUnavailable": true,
+    "type": "Phone",
+    "spec": "256GB storage · White",
+    "specifications": {
+      "Storage": "256GB",
+      "Colors": "White"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price",
+    "addedAt": "2026-12-11T17:42:10.201Z",
+    "newArrival": true
   },
   {
     "name": "Galaxy S26 FE 256GB",
@@ -567,7 +809,12 @@
     "featured": false,
     "image": "/img/products/galaxy-s26-fe-model.png",
     "oldPrice": 1890,
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "256GB",
+      "Colors": "Black / Blueberry / Gray / Green / Pistachio"
+    },
+    "spec": "256GB storage · Black / Blueberry / Gray / Green / Pistachio"
   },
   {
     "name": "Galaxy S26 Ultra",
@@ -578,9 +825,10 @@
     "image": "galaxy-s26-ultra-model.png",
     "blackFriday": true,
     "oldPrice": 2650,
-    "spec": "256GB storage",
+    "spec": "256GB storage · Black / Blue / Purple / Violet",
     "specifications": {
-      "Storage": "256GB"
+      "Storage": "256GB",
+      "Colors": "Black / Blue / Purple / Violet"
     }
   },
   {
@@ -590,7 +838,12 @@
     "category": "samsung",
     "featured": false,
     "image": "galaxy-s26-ultra-model.png",
-    "addedAt": "2026-10-28T23:05:54.626Z"
+    "addedAt": "2026-10-28T23:05:54.626Z",
+    "specifications": {
+      "Storage": "512GB",
+      "Colors": "Black / Purple"
+    },
+    "spec": "512GB storage · Black / Purple"
   },
   {
     "name": "Galaxy Tab A9+ WiFi",
@@ -628,11 +881,12 @@
     "featured": false,
     "subcategory": "tablet",
     "type": "Tablet",
-    "spec": "64GB storage · SIM / 4G LTE",
+    "spec": "64GB storage · SIM / 4G LTE · Black",
     "specifications": {
       "Model": "SM-X135G",
       "Storage": "64GB",
-      "Connectivity": "SIM / 4G LTE"
+      "Connectivity": "SIM / 4G LTE",
+      "Colors": "Black"
     },
     "blackFriday": true,
     "image": "galaxy-tab-a11-model.png",
@@ -642,13 +896,58 @@
   {
     "name": "Galaxy Tab A11+",
     "suffix": "",
-    "price": 475,
+    "price": 650,
     "category": "samsung",
     "featured": false,
     "subcategory": "tablet",
     "image": "galaxy-tab-a11-plus-model.png",
     "oldPrice": 690,
-    "blackFriday": true
+    "blackFriday": true,
+    "specifications": {
+      "Storage": "128GB",
+      "Connectivity": "Wi-Fi only",
+      "Colors": "Black"
+    },
+    "spec": "128GB storage · Wi-Fi only · Black"
+  },
+  {
+    "name": "Galaxy Tab A11+ 5G X236B 128GB",
+    "suffix": "",
+    "price": null,
+    "category": "samsung",
+    "featured": false,
+    "image": "galaxy-tab-a11-plus-model.png",
+    "subcategory": "tablet",
+    "type": "Tablet",
+    "spec": "128GB storage · 5G · Gray",
+    "model": "X236B",
+    "specifications": {
+      "Storage": "128GB",
+      "Connectivity": "5G",
+      "Model": "X236B",
+      "Colors": "Gray"
+    },
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price",
+    "addedAt": "2026-12-11T17:42:42.006Z",
+    "newArrival": true
+  },
+  {
+    "name": "Galaxy Buds 4 Pro",
+    "suffix": "",
+    "price": null,
+    "category": "samsung",
+    "featured": false,
+    "imageUnavailable": true,
+    "type": "Earbuds",
+    "spec": "Wireless earbuds",
+    "specifications": {},
+    "pricePending": true,
+    "inquiryOnly": true,
+    "inquiryLabel": "Ask for price",
+    "addedAt": "2026-12-11T17:42:10.201Z",
+    "newArrival": true
   },
   {
     "name": "32\" HD Smart TV (Android 14)",
@@ -1882,7 +2181,11 @@
     "addedAt": "2026-10-28T23:47:37.762Z",
     "blackFriday": true,
     "oldPrice": 390,
-    "spec": "64GB storage · Subject to stock availability"
+    "spec": "64GB storage · Orange / White · Subject to stock availability",
+    "specifications": {
+      "Storage": "64GB",
+      "Colors": "Orange / White"
+    }
   },
   {
     "name": "Techview S17 Pro 128GB",
@@ -1894,7 +2197,11 @@
     "addedAt": "2026-10-28T23:47:37.762Z",
     "blackFriday": true,
     "oldPrice": 390,
-    "spec": "128GB storage · Subject to stock availability"
+    "spec": "128GB storage · Blue / White · Subject to stock availability",
+    "specifications": {
+      "Storage": "128GB",
+      "Colors": "Blue / White"
+    }
   },
   {
     "name": "Instax Fujifilm Polaroid Camera Combo",
