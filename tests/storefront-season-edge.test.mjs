@@ -155,5 +155,30 @@ test('Christmas Week 2 cuts over at Curaçao midnight without caching Week 1 or 
   assert.equal(await (await seasonalEdge(request('/christmas/week-2/'),upstream('Week 2 page'))).text(), 'Week 2 page');
   assert.equal(await seasonalEdge(request('/christmas/assets/week-2-flyer.jpg'),{}), undefined);
   now = Date.parse('2026-12-15T04:00:00Z');
-  assert.equal((await seasonalEdge(request('/christmas/'),ctx)).headers.get('Location'), '/#products');
+  assert.equal((await seasonalEdge(request('/christmas/'),ctx)).headers.get('Location'), '/christmas/week-3/');
+});
+
+test('Christmas Week 3 runs through Dec 21 Curaçao and never intercepts assets', async t => {
+  let now = Date.parse('2026-12-15T04:00:00Z') - 1;
+  t.mock.method(Date, 'now', () => now);
+  const ctx = upstream('Week 3 page');
+  const direct = ['/christmas/week-3', '/christmas/week-3/', '/christmas/week-3/index.html'];
+  for (const path of direct) assert.equal((await seasonalEdge(request(path),ctx)).headers.get('Location'), '/christmas/');
+  now += 1;
+  for (const path of ['/christmas', '/christmas/', '/christmas/index.html']) {
+    const res = await seasonalEdge(request(path), ctx);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('Location'), '/christmas/week-3/');
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+  }
+  for (const path of direct) assert.equal(await (await seasonalEdge(request(path),ctx)).text(), 'Week 3 page');
+  assert.equal(await seasonalEdge(request('/christmas/week-3/specials.js'),{}), undefined);
+  now = Date.parse('2026-12-22T04:00:00Z') - 1;
+  assert.equal((await seasonalEdge(request('/christmas/'),ctx)).headers.get('Location'), '/christmas/week-3/');
+  now += 1;
+  for (const path of ['/christmas/', ...direct]) {
+    const res = await seasonalEdge(request(path),ctx);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('Location'), '/#products');
+  }
 });

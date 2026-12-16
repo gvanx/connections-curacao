@@ -7,8 +7,10 @@ const SCOOTERS = new Set(['/scooters', '/scooters/index.html']);
 const HSO = new Set(['/hso', '/hso/index.html']);
 const CHRISTMAS_LANDING = new Set(['/christmas', '/christmas/index.html']);
 const WEEK_TWO = new Set(['/christmas/week-2', '/christmas/week-2/index.html']);
+const WEEK_THREE = new Set(['/christmas/week-3', '/christmas/week-3/index.html']);
 const WEEK_TWO_START = Date.parse('2026-12-08T00:00:00-04:00');
-const WEEK_TWO_END = Date.parse('2026-12-15T00:00:00-04:00');
+const WEEK_THREE_START = Date.parse('2026-12-15T00:00:00-04:00');
+const WEEK_THREE_END = Date.parse('2026-12-22T00:00:00-04:00');
 const redirect = Location => new Response(null, { status: 302, headers: { ...NO_STORE, Location } });
 
 export default async function storefrontSeason(request, context) {
@@ -18,12 +20,17 @@ export default async function storefrontSeason(request, context) {
   let path;
   try { path = decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, '') || '/'; }
   catch { return new Response('Invalid URL', { status: 400, headers: NO_STORE }); }
-  if (CHRISTMAS_LANDING.has(path) || WEEK_TWO.has(path)) {
+  if (CHRISTMAS_LANDING.has(path) || WEEK_TWO.has(path) || WEEK_THREE.has(path)) {
     const now = Date.now();
     if (CHRISTMAS_LANDING.has(path) && new URL(request.url).searchParams.get('week') !== '1' && now >= WEEK_TWO_START) {
-      return redirect(now < WEEK_TWO_END ? '/christmas/week-2/' : '/#products');
+      if (now < WEEK_THREE_START) return redirect('/christmas/week-2/');
+      return redirect(now < WEEK_THREE_END ? '/christmas/week-3/' : '/#products');
     }
     if (WEEK_TWO.has(path) && now < WEEK_TWO_START) return redirect('/christmas/');
+    if (WEEK_THREE.has(path)) {
+      if (now < WEEK_THREE_START) return redirect('/christmas/');
+      if (now >= WEEK_THREE_END) return redirect('/#products');
+    }
     const response = await context.next();
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(NO_STORE)) headers.set(name, value);
@@ -58,6 +65,6 @@ export default async function storefrontSeason(request, context) {
 }
 
 export const config = {
-  path: ['/', '/index', '/index.html', '/cybermonday', '/cybermonday/*', '/blackfriday', '/blackfriday/*', '/scooters', '/scooters/', '/scooters/index.html', '/hso', '/hso/', '/hso/index.html', '/christmas', '/christmas/', '/christmas/index.html', '/christmas/week-2', '/christmas/week-2/', '/christmas/week-2/index.html'],
+  path: ['/', '/index', '/index.html', '/cybermonday', '/cybermonday/*', '/blackfriday', '/blackfriday/*', '/scooters', '/scooters/', '/scooters/index.html', '/hso', '/hso/', '/hso/index.html', '/christmas', '/christmas/', '/christmas/index.html', '/christmas/week-2', '/christmas/week-2/', '/christmas/week-2/index.html', '/christmas/week-3', '/christmas/week-3/', '/christmas/week-3/index.html'],
   onError: 'fail'
 };
