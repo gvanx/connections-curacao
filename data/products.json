@@ -2517,5 +2517,77 @@
     "inquiryOnly": false,
     "addedAt": "2026-11-25T18:02:05.042Z",
     "imagePlaceholder": true
+  },
+  {
+    "name": "Baseus EnerFill FC31 Power Bank",
+    "suffix": "",
+    "price": 229,
+    "category": "other",
+    "type": "Power bank",
+    "featured": false,
+    "spec": "10,000 mAh · 45W · Two built-in cables",
+    "specifications": {
+      "Capacity": "10000 mAh",
+      "Max output": "45W",
+      "Built-in cables": "2",
+      "Display": "Digital battery level"
+    },
+    "image": "/img/products/baseus-enerfill-fc31-10000mah-45w.jpg",
+    "addedAt": "2026-12-16T17:15:50.023Z",
+    "newArrival": true
+  },
+  {
+    "name": "Baseus Qi2 Magnetic Power Bank",
+    "suffix": "",
+    "price": 229,
+    "category": "other",
+    "type": "Power bank",
+    "featured": false,
+    "spec": "10,000 mAh · 22.5W wired · 15W wireless",
+    "specifications": {
+      "Capacity": "10000 mAh",
+      "Wired output": "Up to 22.5W",
+      "Wireless output": "Up to 15W",
+      "Wireless charging": "Qi2 magnetic"
+    },
+    "image": "/img/products/baseus-qi2-magnetic-10000mah-22-5w.webp",
+    "addedAt": "2026-12-16T17:15:50.023Z",
+    "newArrival": true
+  },
+  {
+    "name": "Baseus Bipow 2 Power Bank",
+    "suffix": "",
+    "price": 165,
+    "category": "other",
+    "type": "Power bank",
+    "featured": false,
+    "spec": "10,000 mAh · 20W · Built-in USB-C cable",
+    "specifications": {
+      "Capacity": "10000 mAh",
+      "Max output": "20W USB Power Delivery",
+      "Built-in cable": "USB-C",
+      "Display": "Digital battery level"
+    },
+    "image": "/img/products/baseus-bipow-2-10000mah-20w.webp",
+    "addedAt": "2026-12-16T17:15:50.023Z",
+    "newArrival": true
+  },
+  {
+    "name": "Baseus EnerFill FC11 Power Bank",
+    "suffix": "",
+    "price": 229,
+    "category": "other",
+    "type": "Power bank",
+    "featured": false,
+    "spec": "20,000 mAh · 22.5W · Two built-in cables",
+    "specifications": {
+      "Capacity": "20000 mAh",
+      "Max output": "22.5W",
+      "Built-in cables": "2",
+      "Display": "Digital battery level"
+    },
+    "image": "/img/products/baseus-enerfill-fc11-20000mah-22-5w.jpg",
+    "addedAt": "2026-12-16T17:15:50.023Z",
+    "newArrival": true
   }
 ]

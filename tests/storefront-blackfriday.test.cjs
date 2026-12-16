@@ -54,6 +54,22 @@ async function boot(hash = '#blackfriday', suppliedProducts) {
   return { element, pills, location, windowEvents, flushSearch() { searchDebounce?.(); } };
 }
 
+test('search finds power banks with either spacing and singular or plural spelling', async () => {
+  const h = await boot('#products', [
+    { name: 'Baseus EnerFill FC31 Power Bank', category: 'other', price: 229 },
+    { name: 'Baseus USB-C Power Adapter', category: 'other', price: 99 }
+  ]);
+  const search = h.element('#product-toolbar #pf-search');
+  for (const query of ['powerbank', 'power bank', 'Baseus powerbanks', 'Power Banks']) {
+    search.value = query;
+    search.events.input();
+    h.flushSearch();
+    const html = h.element('#product-results').innerHTML;
+    assert.match(html, /Baseus EnerFill FC31 Power Bank/, query);
+    assert.doesNotMatch(html, /Power Adapter/, query);
+  }
+});
+
 test('search finds spaced model names from compact, reordered and slash-separated queries', async () => {
   const h = await boot('#products', [
     { name: 'Apple Watch SE 3 40mm', category: 'apple', price: 690 },

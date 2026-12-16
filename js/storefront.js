@@ -87,7 +87,7 @@
     };
 
     const CATEGORY_ORDER = ['apple', 'samsung', 'phones', 'tvs', 'laptops', 'acs', 'appliances', 'motor', 'other', 'giftcards'];
-    const PRODUCTS_DATA_VERSION = '2026-12-11-iphone18-pro-price';
+    const PRODUCTS_DATA_VERSION = '2026-12-16-baseus';
     const { isNewArrival, isBackInStock, nextChangeAt } = NewArrivals;
 
     function waLink(name, price) {
@@ -566,7 +566,7 @@
       }
       syncCategoryPills();
       const q = filterState.search.trim().toLowerCase();
-      const terms = q.split(/[\s/]+/).filter(Boolean);
+      const terms = q.replace(/\bpower\s*banks\b/g, 'powerbank').split(/[\s/]+/).filter(Boolean);
       const source = ['blackfriday', 'blackfriday-electronics'].includes(filterState.category) ? ALL_PRODUCTS.map(HSOAvailability.campaignProduct) : ALL_PRODUCTS;
       let list = source.filter(p => {
         const fields = [p.name, p.suffix, p.spec, p.model, p.sku, ...Object.values(p.specifications || {})]
