@@ -130,6 +130,17 @@ test('Apple inquiry carries requested value and account region to the correct Wh
   assert.match(message, /confirm availability, the total price and payment details/);
 });
 
+test('Xbox inquiry requires a card value and Microsoft account region', () => {
+  const url = inquiry('xbox', { amount: '25 USD', region: 'United States' });
+  assert.equal(url.origin + url.pathname, 'https://wa.me/59996782619');
+  const message = url.searchParams.get('text');
+  assert.match(message, /buy an Xbox gift card/);
+  assert.match(message, /Card value: 25 USD/);
+  assert.match(message, /Microsoft account region: United States/);
+  assert.equal(inquiry('xbox', { amount: ' ', region: 'US' }), null);
+  assert.equal(inquiry('xbox', { amount: '25 USD', region: ' ' }), null);
+});
+
 test('USDT inquiry carries amount and optional network without quoting a rate', () => {
   for (const network of ['', 'Requested network']) {
     const url = inquiry('usdt', { amount: '125.50', network });

@@ -1,7 +1,7 @@
 # Nigeria storefront
 
 The dedicated storefront is `/nigeria/` on the existing Netlify deployment.
-It offers Apple gift cards, USDT and USDC, with quote requests sent to
+It offers Apple and Xbox gift cards, USDT and USDC, with quote requests sent to
 Connections on WhatsApp at `59996782619`. It does not reuse Curaçao prices,
 checkout, delivery charges or financing. Amounts entered in the forms are
 requested product quantities, not selling prices. The user sends the WhatsApp
