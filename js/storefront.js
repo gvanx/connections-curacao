@@ -203,6 +203,13 @@
       return product.inStoreSpecial === true && product.price == null;
     }
 
+    // Only the price before this sale is eligible for Suave. The catalog's
+    // historical oldPrice can refer to a different promotion.
+    function yearEndPriceAttribute(product) {
+      return Number.isFinite(product.yearEndOriginalPrice)
+        ? ` data-original-price="${product.yearEndOriginalPrice}"` : '';
+    }
+
     function productPriceHTML(product, oldPriceHtml) {
       if (GiftCards.isGiftCard(product) && !product.price) {
         return '<span class="price-pending">' + (product.giftCardStatus === 'loading' ? 'Checking price…' : 'Check current price') + '</span>';
@@ -375,7 +382,7 @@
               ${p.spec ? `<div class="product-spec">${escapeHtml(p.spec)}</div>` : ''}
               ${productSpecificationsHTML(p)}
               <div class="deal-price">${productPriceHTML(p, oldPriceHtml)}</div>
-              ${hsoUrl ? hsoActionHTML(p, hsoUrl, false) : GiftCards.isGiftCard(p) ? giftCardActionHTML(p, false) : p.price && !p.inquiryOnly && !isPricePending(p) ? `<button type="button" class="btn-whatsapp js-order-btn" data-product-name="${encodedName}" data-product-price="${p.price}">
+              ${hsoUrl ? hsoActionHTML(p, hsoUrl, false) : GiftCards.isGiftCard(p) ? giftCardActionHTML(p, false) : p.price && !p.inquiryOnly && !isPricePending(p) ? `<button type="button" class="btn-whatsapp js-order-btn" data-product-name="${encodedName}" data-product-price="${p.price}"${yearEndPriceAttribute(p)}>
                 ${WA_ICON} Checkout &amp; Pay
               </button>` : `<a class="btn-whatsapp" href="${p.landingPage || ('https://wa.me/' + (p.contactNumber || WA_NUMBER) + '?text=' + encodeURIComponent(productInquiryMessage(p, fullName)))}" ${p.landingPage ? '' : 'target="_blank" rel="noopener"'}>
                 ${WA_ICON} ${p.landingPage ? 'View Details' : isPricePending(p) ? 'Ask for details' : escapeHtml(p.inquiryLabel || 'Ask availability')}
@@ -429,7 +436,7 @@
             ${p.spec ? `<div class="product-spec">${escapeHtml(p.spec)}</div>` : ''}
             ${productSpecificationsHTML(p)}
             <div class="product-price">${productPriceHTML(p, oldPriceHtml)}</div>
-            ${hsoUrl ? hsoActionHTML(p, hsoUrl, true) : GiftCards.isGiftCard(p) ? giftCardActionHTML(p, true) : p.price && !p.inquiryOnly && !isPricePending(p) ? `<button type="button" class="btn-whatsapp-sm js-order-btn" data-product-name="${encodedName}" data-product-price="${p.price}">
+            ${hsoUrl ? hsoActionHTML(p, hsoUrl, true) : GiftCards.isGiftCard(p) ? giftCardActionHTML(p, true) : p.price && !p.inquiryOnly && !isPricePending(p) ? `<button type="button" class="btn-whatsapp-sm js-order-btn" data-product-name="${encodedName}" data-product-price="${p.price}"${yearEndPriceAttribute(p)}>
               ${WA_ICON} Checkout &amp; Pay
             </button>` : `<a class="btn-whatsapp-sm" href="${p.landingPage || ('https://wa.me/' + (p.contactNumber || WA_NUMBER) + '?text=' + encodeURIComponent(productInquiryMessage(p, fullName)))}" ${p.landingPage ? '' : 'target="_blank" rel="noopener"'}>
               ${WA_ICON} ${p.landingPage ? 'View Details' : isPricePending(p) ? 'Ask for details' : escapeHtml(p.inquiryLabel || 'Ask availability')}
@@ -854,8 +861,11 @@
         button.className = 'ye-buy';
         button.setAttribute('aria-label', `Buy now — ${name} at ${formatPrice(product.price)}`);
         button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-describedby', 'ye-terms');
         button.append(...link.childNodes);
-        button.addEventListener('click', () => openCheckout(name, product.price, button));
+        button.addEventListener('click', () => openCheckout(name, product.price, button, undefined, {
+          originalPrice: product.yearEndOriginalPrice
+        }));
         link.replaceWith(button);
       }
     }
@@ -865,8 +875,8 @@
       return products.map(product => {
         const offer = prices.get(product.name);
         if (!offer || product.suffix || product.hsoModel || product.inquiryOnly ||
-            product.soldOut || !(product.price >= offer.price)) return product;
-        return { ...product, price: offer.price, oldPrice: product.price,
+            product.soldOut || !Number.isFinite(product.price) || product.price < offer.price) return product;
+        return { ...product, price: offer.price, oldPrice: product.price, yearEndOriginalPrice: product.price,
           limited: offer.limited || product.limited };
       });
     }

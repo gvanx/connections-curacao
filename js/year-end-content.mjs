@@ -15,11 +15,12 @@ const offers = [
   { name: 'Laptop', price: 599, image: 'laptop-catalog.webp', detail: 'Ask us for specs' }
 ];
 const phone = '59996905151';
-const shareMessage = encodeURIComponent('Year-End Sale at Connections Curaçao! Phones from XCG 249 and a laptop for XCG 599. OP=OP. Call 690 5151. https://trnd.ly/Conn-05');
+export const YEAR_END_TERMS = 'Suave purchases and trade-ins use the original price.';
+const shareMessage = encodeURIComponent(`Year-End Sale at Connections Curaçao! Phones from XCG 249 and a laptop for XCG 599. OP=OP. ${YEAR_END_TERMS} Call 690 5151. https://trnd.ly/Conn-05`);
 const icon = paths => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const call = icon('<path d="M8.2 3.5 10 8l-2.4 2.4a15.7 15.7 0 0 0 6 6L16 14l4.5 1.8a1.8 1.8 0 0 1 1 2l-.5 2.4a2 2 0 0 1-2.2 1.5A19 19 0 0 1 2.3 5.2 2 2 0 0 1 3.8 3l2.4-.5a1.8 1.8 0 0 1 2 1Z"/>');
 const bag = icon('<path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>');
-const chat = icon('<path d="M21.5 11.8a9.5 9.5 0 0 1-14 8.4l-5 1.3 1.4-4.9a9.5 9.5 0 1 1 17.6-4.8Z"/><path d="M8 8q0 6 8 8m-8-8h1l1 2-1 1m7 5v-1l-2-1-1 1"/>');
+const info = icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/>');
 const share = icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>');
 
 function card({ name, price, image, limited, detail, catalog }, index) {
@@ -36,7 +37,7 @@ function card({ name, price, image, limited, detail, catalog }, index) {
       <p class="ye-brand">${detail || brand}</p>
       <h3>${name}</h3>
       <p class="ye-price"><small>XCG</small> ${amount}</p>
-      <a class="ye-buy" href="https://wa.me/${phone}?text=${message}" aria-label="Buy now on WhatsApp for ${label} at XCG ${amount}">${catalog ? bag : chat} Buy now</a>
+      <a class="ye-buy" aria-describedby="ye-terms" href="https://wa.me/${phone}?text=${message}" aria-label="Buy now on WhatsApp for ${label} at XCG ${amount}">${bag} Buy now</a>
     </div>
   </article>`;
 }
@@ -62,6 +63,7 @@ export const YEAR_END_DEALS = `<section id="year-end" aria-labelledby="ye-title"
         ${['All', 'Samsung', 'Apple', 'Laptops'].map(group => `<button type="button" data-filter="${group}" aria-pressed="${group === 'All'}">${group}</button>`).join('')}
       </div>
     </div>
+    <p class="ye-terms" id="ye-terms">${info} <strong>${YEAR_END_TERMS}</strong></p>
     <div class="ye-grid">${offers.map(card).join('\n')}</div>
     <div class="ye-foot">
       <p>OP=OP · Call <a href="tel:+${phone}">690 5151</a> to confirm availability.</p>

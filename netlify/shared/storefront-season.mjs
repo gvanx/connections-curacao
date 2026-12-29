@@ -1,5 +1,5 @@
 import { CHRISTMAS_HERO } from '../../js/christmas-content.mjs';
-import { YEAR_END_HERO, YEAR_END_DEALS } from '../../js/year-end-content.mjs';
+import { YEAR_END_HERO, YEAR_END_DEALS, YEAR_END_TERMS } from '../../js/year-end-content.mjs';
 
 export const CHRISTMAS_START = Date.parse('2026-12-01T00:00:00-04:00');
 export const YEAR_END_START = Date.parse('2026-12-29T00:00:00-04:00');
@@ -69,7 +69,7 @@ const themes = {
   'year-end': {
     title: 'Year-End Sale | Connections Curaçao',
     description: 'Year-End Sale in Punda and Otrobanda. Galaxy A07 for XCG 249, iPhone 17 for XCG 1,989 and a laptop for XCG 599. OP=OP. Call 690 5151.',
-    image: 'img/year-end-willemstad.webp', color: '#040724', css: 'year-end-theme.css?v=20261229-buy',
+    image: 'img/year-end-willemstad.webp', color: '#040724', css: 'year-end-theme.css?v=20261229-pricing',
     hero: YEAR_END_HERO, deals: YEAR_END_DEALS,
     nav: '<a class="ye-nav" href="#year-end">Year-End Sale</a>'
   },
@@ -101,6 +101,11 @@ export function renderStorefront(html, now = Date.now()) {
   html = block(html, 'announcement', '');
   html = block(html, 'hero', hero);
   html = block(html, 'tape', deals);
+  if (season.name === 'year-end') {
+    html = html.replace('A little more flexibility for your next upgrade.', YEAR_END_TERMS)
+      .replace('Trade in your old device and get store credit towards a new purchase.',
+        'Apply your trade-in credit toward the original price of your new device.');
+  }
   // Retire campaign claims, while retaining the store's current catalogue prices.
   html = html.replace('CYBER MONDAY · SAVE XCG 300 ON EVERY SCOOTER', 'YOUR NEXT ISLAND ADVENTURE')
     .replace('Six scooters. XCG 300 off each. From the Trophy at XCG 3,000 to the NVH at XCG 3,799.', 'Explore six scooters for everyday island life. Find your next ride with Premier Automotive.')

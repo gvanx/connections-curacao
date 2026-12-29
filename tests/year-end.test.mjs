@@ -74,3 +74,16 @@ test('weekly specials link points to the sale only during the active window', as
   now = end;
   assert.equal((await redirect()).headers.get('Location'), '/#products');
 });
+
+test('every Buy now action has the same bag and the pricing rule is visible before the offers', () => {
+  const terms = 'Suave purchases and trade-ins use the original price.';
+  const grid = sale.indexOf('<div class="ye-grid">');
+  assert.ok(sale.indexOf(terms) > 0 && sale.indexOf(terms) < grid);
+  assert.ok(sale.includes('Apply your trade-in credit toward the original price of your new device.'));
+  assert.ok(decodeURIComponent(sale.match(/href="https:\/\/wa\.me\/\?text=([^"]+)"/)[1]).includes(terms));
+  const icons = [...sale.matchAll(/<a class="ye-buy" aria-describedby="ye-terms"[^>]*>(<svg[^]*?<\/svg>) Buy now<\/a>/g)];
+  assert.equal(icons.length, 12);
+  assert.equal(new Set(icons.map(match => match[1])).size, 1);
+  assert.ok(icons[0][1].includes('M4 7h16l1 14H3L4 7Z'));
+  assert.ok(!renderStorefront(html, end).includes(terms));
+});

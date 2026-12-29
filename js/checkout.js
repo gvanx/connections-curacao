@@ -118,26 +118,28 @@ function populatePaymentMethods() {
 }
 
 function getCheckoutTotals() {
-  if (!activeCheckout) return { paymentType: 'full', paymentAmount: 0, fee: 0, total: 0, deliveryType: 'pickup' };
+  if (!activeCheckout) return { method: 'sentoo', basePrice: 0, paymentType: 'full', paymentAmount: 0, fee: 0, total: 0, deliveryType: 'pickup' };
+  const method = document.getElementById('checkout-method').value;
+  const basePrice = method === 'suave' ? activeCheckout.originalPrice : activeCheckout.price;
   const paymentType = (document.querySelector('input[name="checkout-payment"]:checked') || {}).value || 'full';
   const deliveryType = (document.querySelector('input[name="checkout-delivery"]:checked') || {}).value || 'pickup';
   const reserveAmount = Number.isFinite(activeCheckout.reserveAmount) && activeCheckout.reserveAmount > 0
     ? activeCheckout.reserveAmount
     : CHECKOUT_CONFIG.reserveAmount;
-  const paymentAmount = paymentType === 'reserve' ? Math.min(reserveAmount, activeCheckout.price) : activeCheckout.price;
+  const paymentAmount = paymentType === 'reserve' ? Math.min(reserveAmount, basePrice) : basePrice;
   const fee = deliveryType === 'delivery' ? CHECKOUT_CONFIG.deliveryFee : 0;
-  return { paymentType, paymentAmount, fee, total: paymentAmount + fee, deliveryType };
+  return { method, basePrice, paymentType, paymentAmount, fee, total: paymentAmount + fee, deliveryType };
 }
 
 function updateCheckoutSummary() {
   if (!activeCheckout) return;
   if (activeCheckout.checkingAvailability) return;
-  const { paymentType, paymentAmount, fee, total, deliveryType } = getCheckoutTotals();
+  const { method, basePrice, paymentType, paymentAmount, fee, total, deliveryType } = getCheckoutTotals();
   const submitBtn = document.querySelector('.checkout-submit');
   const typeLabel = paymentType === 'reserve' ? 'Reserve' : 'Full';
 
   document.getElementById('checkout-product').textContent = activeCheckout.name;
-  document.getElementById('checkout-base').textContent = formatPrice(activeCheckout.price);
+  document.getElementById('checkout-base').textContent = formatPrice(basePrice);
   document.getElementById('checkout-type').textContent = typeLabel;
   document.getElementById('checkout-pay-now').textContent = formatPrice(paymentAmount);
   document.getElementById('checkout-fee').textContent = formatPrice(fee);
@@ -146,12 +148,14 @@ function updateCheckoutSummary() {
   document.getElementById('checkout-address-wrap').style.display = deliveryType === 'delivery' ? 'block' : 'none';
   if (submitBtn) {
     try {
-      const quote = paymentQuote(total, document.getElementById('checkout-method').value);
+      const quote = paymentQuote(total, method);
+      const originalPriceNote = method === 'suave' && basePrice > activeCheckout.price
+        ? `Suave uses the original price of ${formatPrice(basePrice)} before the 3% fee. ` : '';
       document.getElementById('checkout-total').textContent = quote.method === 'suave' ? quote.amount : formatPrice(total);
       document.getElementById('checkout-payment-fee').textContent = `XCG ${(quote.paymentFee || 0).toFixed(2)}`;
       document.getElementById('checkout-quote').textContent = quote.method === 'sentoo'
         ? 'Pay with your local bank through Sentoo. Your order remains pending until payment is verified.'
-        : quote.method === 'suave' ? `${formatPrice(total)} × 1.03 = ${quote.amount}, including the 3% Suave fee. Request your QR code on WhatsApp; our team will send it for this amount. Suave confirms any payment plan and approval.`
+        : quote.method === 'suave' ? `${originalPriceNote}${formatPrice(total)} × 1.03 = ${quote.amount}, including the 3% Suave fee. Request your QR code on WhatsApp. Our team will send it for this amount. Suave confirms any payment plan and approval.`
         : `Send ${quote.amount} on ${quote.network}. ${formatPrice(total)} ÷ ${quote.exchangeRate}. No Connections fee. Your wallet or exchange may charge a network or withdrawal fee.`;
       submitBtn.textContent = quote.method === 'sentoo'
         ? `${paymentType === 'reserve' ? 'Reserve for' : 'Pay'} ${formatPrice(total)} via Sentoo`
@@ -195,7 +199,15 @@ function openCheckout(name, price, opener = document.activeElement, validateAvai
   }
   document.body.style.overflow = 'hidden';
   activeCheckout?.restoreAvailabilityControls?.();
-  activeCheckout = { name, price, validateAvailability, reserveAmount: options?.reserveAmount };
+  const hasOriginalPrice = Number.isFinite(options?.originalPrice) && options.originalPrice >= price;
+  const originalPrice = hasOriginalPrice ? options.originalPrice : price;
+  const saleTerms = document.querySelector('#checkout-sale-terms');
+  if (saleTerms) {
+    saleTerms.hidden = !hasOriginalPrice;
+    saleTerms.textContent = hasOriginalPrice
+      ? `Suave purchases and trade-ins use the original price of ${formatPrice(originalPrice)}.` : '';
+  }
+  activeCheckout = { name, price, originalPrice, validateAvailability, reserveAmount: options?.reserveAmount };
   const form = document.getElementById('checkout-form');
   form.reset();
   form.hidden = false;
@@ -334,7 +346,7 @@ function attachOrderButtons(scope) {
       const productName = decodeURIComponent(btn.dataset.productName || '');
       const productPrice = Number(btn.dataset.productPrice || 0);
       if (!productName || Number.isNaN(productPrice)) return;
-      openCheckout(productName, productPrice, btn);
+      openCheckout(productName, productPrice, btn, undefined, { originalPrice: Number(btn.dataset.originalPrice) });
     });
   });
 }
@@ -406,7 +418,7 @@ function initCheckoutModal() {
     const customerPhone = document.getElementById('checkout-phone').value.trim();
     const address = document.getElementById('checkout-address').value.trim();
     const termsAccepted = document.getElementById('checkout-terms').checked;
-    const { paymentType, paymentAmount, fee, total, deliveryType } = getCheckoutTotals();
+    const { method, basePrice, paymentType, paymentAmount, fee, total, deliveryType } = getCheckoutTotals();
 
     if (!customerName) {
       errorEl.textContent = 'Please enter your name.';
@@ -427,7 +439,7 @@ function initCheckoutModal() {
 
     errorEl.textContent = '';
     let quote;
-    try { quote = paymentQuote(total, document.getElementById('checkout-method').value); }
+    try { quote = paymentQuote(total, method); }
     catch (error) { errorEl.textContent = error.message; return; }
     if (checkout.validateAvailability !== undefined) {
       const restoreControls = lockCheckoutForAvailability(checkout, form);
@@ -457,7 +469,7 @@ function initCheckoutModal() {
       orderId,
       createdAt: new Date().toISOString(),
       productName: checkout.name,
-      basePrice: checkout.price,
+      basePrice,
       paymentType,
       paymentAmount,
       deliveryType,

@@ -206,10 +206,23 @@ test('year-end filters and checkout use the same offers, only for the matched va
     /data-product-name="([^"]+)" data-product-price="(\d+)"/g
   )].map(([, name, price]) => [decodeURIComponent(name), Number(price)]));
   const active = prices(app);
-  const normal = prices(await boot({ season: 'regular', products, saleCards }));
+  const regular = await boot({ season: 'regular', products, saleCards });
+  const normal = prices(regular);
+  for (const surface of ['#deals .container', '#product-results']) {
+    assert.doesNotMatch(regular.element(surface).innerHTML, /data-original-price/);
+    for (const [, encoded, original] of app.element(surface).innerHTML.matchAll(
+      /data-product-name="([^"]+)" data-product-price="\d+" data-original-price="(\d+)"/g
+    )) {
+      assert.equal(Number(original), normal.get(decodeURIComponent(encoded)));
+    }
+    assert.match(app.element(surface).innerHTML, /data-original-price=/);
+  }
   for (const { dataset: { catalogName, offerPrice } } of saleCards) {
     if (!catalogName) continue;
     assert.equal(active.get(catalogName), Number(offerPrice), catalogName);
+    assert.ok(app.element('#product-results').innerHTML.includes(
+      `data-product-name="${encodeURIComponent(catalogName)}" data-product-price="${offerPrice}" data-original-price="${normal.get(catalogName)}"`
+    ));
     assert.equal(normal.get(catalogName), products.find(p => p.name === catalogName).price);
   }
   for (const name of ['Galaxy A07s', 'Galaxy S25 FE 128GB', 'Galaxy S25 FE 256GB', 'Galaxy S26 Ultra 512GB', 'iPhone 18 Pro Max 512GB']) {
@@ -223,7 +236,7 @@ test('year-end filters and checkout use the same offers, only for the matched va
 test('Buy now opens checkout only for eligible matched offers and retains WhatsApp orders otherwise', async () => {
   const { context } = await boot({ season: 'year-end' });
   const opened = [];
-  context.openCheckout = (name, price) => opened.push([name, price]);
+  context.openCheckout = (name, price, opener, validate, options) => opened.push([name, price, options.originalPrice]);
   context.document.createElement = tag => ({
     tag, append(...nodes) { this.nodes = nodes; },
     setAttribute(key, value) { this[key] = value; },
@@ -246,7 +259,8 @@ test('Buy now opens checkout only for eligible matched offers and retains WhatsA
     assert.equal(card.button['aria-haspopup'], 'dialog');
     assert.deepEqual(card.button.nodes, ['Buy now']);
     card.button.click();
-    assert.deepEqual(opened.pop(), [name, price]);
+    assert.equal(card.button['aria-describedby'], 'ye-terms');
+    assert.deepEqual(opened.pop(), [name, price, products.find(p => p.name === name).price]);
     delete card.button;
   }
   for (const overrides of [{ soldOut: true }, { inquiryOnly: true }, { suffix: 'HSO' },

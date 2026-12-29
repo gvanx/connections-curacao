@@ -33,6 +33,7 @@ function harness() {
     body: element(), activeElement: null, getElementById: get, createElement: element, addEventListener() {},
     querySelector(selector) {
       if (selector === '.checkout-submit') return get('submit');
+      if (selector === '#checkout-sale-terms') return get('checkout-sale-terms');
       const name = selector.match(/name="([^"]+)"/)?.[1];
       const value = selector.match(/value="([^"]+)"/)?.[1];
       return radios[name]?.find(radio => value ? radio.value === value : radio.checked);
@@ -295,6 +296,62 @@ for (const [payment, delivery, price, expected, fee, remaining] of [
     assert.doesNotMatch(message,/undefined|Receiving wallet|Ethereum|transaction hash/);
   });
 }
+
+test('year-end checkout switches only Suave to the original price and uses it throughout the order', async () => {
+  const h = harness();
+  h.open({ name: 'iPhone 17', price: 1989, options: { originalPrice: 2290 } });
+  assert.equal(h.get('checkout-sale-terms').hidden, false);
+  assert.equal(h.get('checkout-sale-terms').textContent, 'Suave purchases and trade-ins use the original price of XCG 2,290.');
+  const select = h.get('checkout-method');
+  for (const method of ['suave', 'sentoo', 'USDT', 'USDC', 'suave']) {
+    select.value = method;
+    select.fire('change');
+    const suave = method === 'suave';
+    assert.equal(h.get('checkout-base').textContent, suave ? 'XCG 2,290' : 'XCG 1,989');
+    assert.equal(h.get('checkout-payment-fee').textContent, suave ? 'XCG 68.70' : 'XCG 0.00');
+    assert.equal(h.get('checkout-total').textContent, suave ? 'XCG 2358.70' : 'XCG 1,989');
+    assert.equal(h.get('checkout-quote').textContent.includes('original price of XCG 2,290'), suave);
+  }
+  await h.submit();
+  const mail = h.emails[0];
+  assert.equal(mail.productSubtotal, 'XCG 2,290');
+  assert.equal(mail.payNowXCG, 'XCG 2,290');
+  assert.equal(mail.qrAmount, 'XCG 2358.70');
+  const link = h.get('checkout-confirmation').children.find(child => child.tagName === 'a');
+  const message = new URL(link.href).searchParams.get('text');
+  assert.match(message, /Product price: XCG 2,290/);
+  assert.match(message, /Suave QR amount: XCG 2358\.70/);
+  assert.doesNotMatch(message, /1,989/);
+});
+
+test('Suave reserves retain the deposit and use the original price for the remaining balance', async () => {
+  const h = harness();
+  h.open({ method: 'suave', price: 1499, options: { originalPrice: 1649 }, payment: 'reserve', delivery: 'delivery' });
+  assert.equal(h.get('checkout-base').textContent, 'XCG 1,649');
+  assert.equal(h.get('checkout-pay-now').textContent, 'XCG 100');
+  await h.submit();
+  assert.equal(h.emails[0].totalXCG, 'XCG 139.05');
+  assert.equal(h.emails[0].remainingBalance, 'XCG 1,549');
+  assert.match(h.emails[0].message, /Remaining product balance: XCG 1,549/);
+});
+
+test('catalog buttons carry the original price and unrelated checkouts clear promotional terms', () => {
+  const h = harness();
+  const button = h.get('catalog-button');
+  button.dataset = { productName: 'iPhone%2016', productPrice: '1699', originalPrice: '1799' };
+  h.context.attachOrderButtons({ querySelectorAll: () => [button] });
+  button.fire('click');
+  h.get('checkout-method').value = 'suave';
+  h.get('checkout-method').fire('change');
+  assert.equal(h.get('checkout-base').textContent, 'XCG 1,799');
+  assert.equal(h.get('checkout-sale-terms').hidden, false);
+  for (const originalPrice of [399, undefined, -1, 0, 398, '499', Infinity, NaN]) {
+    h.open({ method: 'suave', price: 399, options: { originalPrice } });
+    assert.equal(h.get('checkout-sale-terms').hidden, originalPrice !== 399);
+    assert.equal(h.get('checkout-base').textContent, 'XCG 399');
+    assert.equal(h.get('checkout-total').textContent, 'XCG 410.97');
+  }
+});
 
 test('Suave can be paused and changing methods clears its surcharge', () => {
   const h=harness(); h.open({method:'suave',price:100});
