@@ -31,7 +31,7 @@ test('homepage, link previews and navigation point to the active specials', () =
   assert.match(sale, /href="tel:\+59996905151"/);
 });
 
-test('all 12 sale cards show the advertised price, local image and matching WhatsApp inquiry', async () => {
+test('all 12 sale cards show the advertised price, local image and Buy now order draft', async () => {
   const prices = new Map([
     ['Galaxy A07', 249], ['Galaxy A17', 399], ['Galaxy A37', 689], ['Galaxy A57', 899],
     ['Galaxy S25 FE', 1049], ['Galaxy S26 FE', 1499], ['Galaxy S26 Ultra', 2299],
@@ -51,6 +51,10 @@ test('all 12 sale cards show the advertised price, local image and matching What
     assert.ok(visible.includes(formatted), name);
     assert.equal(/Limited stock/i.test(visible), name.endsWith(' FE'), name);
     const draft = new URL(card.match(/href="(https:\/\/wa\.me\/[^"]+)"/)?.[1]).searchParams.get('text');
+    assert.match(visible, /Buy now/);
+    assert.doesNotMatch(card, /Check stock/i);
+    assert.match(card, /aria-label="Buy now on WhatsApp/);
+    assert.match(draft, /like to buy/i);
     assert.ok(draft.includes(name) && draft.includes(formatted), name);
     const src = card.match(/<img\b[^>]*\bsrc="([^"]+)"/)?.[1];
     assert.match(src, /^\/?img\//, name);

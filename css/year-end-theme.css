@@ -72,7 +72,7 @@
 }
 .ye-lede { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: #e9ecff; }
 .ye-lede strong { color: #fff; }
-.ye-actions, .ye-actions a, .ye-info a, .ye-share {
+.ye-actions, .ye-actions a, .ye-buy, .ye-share {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -151,7 +151,7 @@
 .ye-card h3 { margin: 6px 0 8px; font-size: clamp(19px, 1.65vw, 24px); letter-spacing: -.035em; }
 .ye-price { font: 700 32px/1.25 var(--font-display); letter-spacing: -.04em; margin: auto 0 18px; }
 .ye-price small { font-size: .53em; font-weight: 600; letter-spacing: 0; }
-.ye-info a {
+.ye-buy {
   min-height: 44px;
   font-size: 14px;
   font-weight: 700;
@@ -159,7 +159,7 @@
   background: #e6f7ef;
   border-radius: 10px;
 }
-.ye-info a:hover { background: #cef1e1; }
+.ye-buy:hover { background: #cef1e1; }
 .ye-foot { margin-top: 22px; font-size: 14px; color: var(--text-muted); }
 .ye-foot a { color: var(--text); font-weight: 700; }
 .ye-foot a:hover { text-decoration: underline; }
@@ -218,7 +218,7 @@
   .ye-brand { font-size: 10px; letter-spacing: .055em; }
   .ye-price { font-size: 26px; margin-bottom: 12px; }
   .ye-limited { font-size: 10px; top: 7px; left: 7px; padding: 3px 8px; }
-  .ye-info a { gap: 6px; font-size: 13px; }
+  .ye-buy { gap: 6px; font-size: 13px; }
   .ye-foot { align-items: center; gap: 6px; text-align: center; }
 }
 @media (max-width: 370px) {

@@ -219,3 +219,39 @@ test('year-end filters and checkout use the same offers, only for the matched va
   const lower = await boot({ season: 'year-end', saleCards, products: [{ name: 'iPhone 17', price: 1900, category: 'apple' }] });
   assert.equal(prices(lower).get('iPhone 17'), 1900);
 });
+
+test('Buy now opens checkout only for eligible matched offers and retains WhatsApp orders otherwise', async () => {
+  const { context } = await boot({ season: 'year-end' });
+  const opened = [];
+  context.openCheckout = (name, price) => opened.push([name, price]);
+  context.document.createElement = tag => ({
+    tag, append(...nodes) { this.nodes = nodes; },
+    setAttribute(key, value) { this[key] = value; },
+    addEventListener(type, handler) { this[type] = handler; }
+  });
+  const products = require('../data/products.json');
+  const { YEAR_END_DEALS } = await import('../js/year-end-content.mjs');
+  const offers = new Map();
+  for (const [, price, name] of YEAR_END_DEALS.matchAll(/data-offer-price="(\d+)"[^>]*data-catalog-name="([^"]+)"/g)) {
+    const card = { querySelector: () => ({
+      childNodes: ['Buy now'], replaceWith: button => { card.button = button; }
+    }) };
+    offers.set(name, { card, price: Number(price) });
+  }
+  const saleProducts = context.applyYearEndPrices(products, offers);
+  context.enableYearEndCheckout(offers, saleProducts);
+  assert.equal(offers.size, 8);
+  for (const [name, { card, price }] of offers) {
+    assert.equal(card.button.type, 'button');
+    assert.equal(card.button['aria-haspopup'], 'dialog');
+    assert.deepEqual(card.button.nodes, ['Buy now']);
+    card.button.click();
+    assert.deepEqual(opened.pop(), [name, price]);
+    delete card.button;
+  }
+  for (const overrides of [{ soldOut: true }, { inquiryOnly: true }, { suffix: 'HSO' },
+    { hsoModel: 'iphone-17' }, { price: 0 }, { price: 2290 }]) {
+    context.enableYearEndCheckout(offers, [{ name: 'iPhone 17', price: 1989, ...overrides }]);
+    assert.equal(offers.get('iPhone 17').card.button, undefined);
+  }
+});

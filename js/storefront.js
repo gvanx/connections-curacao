@@ -824,7 +824,7 @@
         const { catalogName, offerPrice } = card.dataset;
         const price = Number(offerPrice);
         if (catalogName && Number.isFinite(price) && price > 0) {
-          prices.set(catalogName, { price, limited: !!card.querySelector('.ye-limited') });
+          prices.set(catalogName, { card, price, limited: !!card.querySelector('.ye-limited') });
         }
       }
       const filters = section.querySelector('.ye-filters');
@@ -838,6 +838,26 @@
       }
       filters.hidden = false;
       return prices;
+    }
+
+    // Leave the WhatsApp order link intact until checkout is ready and the
+    // exact catalog variant is known. HSO devices need individual confirmation.
+    function enableYearEndCheckout(offers, products) {
+      for (const [name, { card, price }] of offers) {
+        const product = products.find(p => p.name === name && !p.suffix && !p.hsoModel);
+        if (!product || product.inquiryOnly || product.soldOut || !Number.isFinite(product.price) ||
+            product.price <= 0 || product.price > price || isPricePending(product)) continue;
+        const link = card.querySelector('.ye-buy');
+        if (!link) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ye-buy';
+        button.setAttribute('aria-label', `Buy now — ${name} at ${formatPrice(product.price)}`);
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.append(...link.childNodes);
+        button.addEventListener('click', () => openCheckout(name, product.price, button));
+        link.replaceWith(button);
+      }
     }
 
     function applyYearEndPrices(products, prices) {
@@ -866,6 +886,7 @@
         syncLiveFilterCounts();
         applyFilters();
         initCheckoutModal();
+        enableYearEndCheckout(yearEndPrices, ALL_PRODUCTS);
         if (location.hash === '#new-arrivals') openNewArrivals();
         if (['#blackfriday', '#cybermonday'].includes(location.hash)) openProductCategory('blackfriday');
         if (['#blackfriday-electronics', '#cybermonday-electronics'].includes(location.hash)) openProductCategory('blackfriday-electronics');

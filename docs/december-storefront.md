@@ -15,10 +15,12 @@ owned by the existing regional edge function.
 
 The Year-End Sale is on the homepage at `/#year-end`. During the sale the
 weekly specials URLs point there. Edit offers in `js/year-end-content.mjs`.
-All 12 offers support stock inquiries. Only entries with an exact `catalog`
+All 12 Buy now links start with a WhatsApp order draft for 690 5151.
+When the catalog loads, eligible matches open the site's checkout instead.
+Only entries with an exact `catalog`
 name apply a temporary price to matching standard homepage cards, filters
 and checkout. Never raise an existing lower price. The A07, S25 FE, iPhone
-13 HSO and unspecified laptop have inquiry-only sale cards. The permanent
+13 HSO and unspecified laptop use WhatsApp orders. The permanent
 `data/products.json` and live HSO prices are unchanged. Gift cards continue to use their separate store's current
 catalog, with its server date used for pricing.
 

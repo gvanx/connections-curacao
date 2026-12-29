@@ -69,7 +69,7 @@ const themes = {
   'year-end': {
     title: 'Year-End Sale | Connections Curaçao',
     description: 'Year-End Sale in Punda and Otrobanda. Galaxy A07 for XCG 249, iPhone 17 for XCG 1,989 and a laptop for XCG 599. OP=OP. Call 690 5151.',
-    image: 'img/year-end-willemstad.webp', color: '#040724', css: 'year-end-theme.css?v=20261229',
+    image: 'img/year-end-willemstad.webp', color: '#040724', css: 'year-end-theme.css?v=20261229-buy',
     hero: YEAR_END_HERO, deals: YEAR_END_DEALS,
     nav: '<a class="ye-nav" href="#year-end">Year-End Sale</a>'
   },
