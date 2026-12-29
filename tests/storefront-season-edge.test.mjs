@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { CHRISTMAS_START, CHRISTMAS_END, renderStorefront, storefrontSeason } from '../netlify/shared/storefront-season.mjs';
+import { CHRISTMAS_START, YEAR_END_START, YEAR_END_END, renderStorefront, storefrontSeason } from '../netlify/shared/storefront-season.mjs';
 import seasonalEdge from '../netlify/edge-functions/storefront-season.js';
 import nigeria from '../netlify/edge-functions/nigeria.js';
 
@@ -17,8 +17,9 @@ test('December and January activate at the same Curaçao midnights as the gift-c
   assert.equal(CHRISTMAS_START, Date.parse('2026-12-01T04:00:00Z'));
   assert.equal(storefrontSeason(CHRISTMAS_START - 1).name, 'cyber');
   assert.equal(storefrontSeason(CHRISTMAS_START).name, 'christmas');
-  assert.equal(storefrontSeason(CHRISTMAS_END - 1).name, 'christmas');
-  assert.equal(storefrontSeason(CHRISTMAS_END).name, 'regular');
+  assert.equal(storefrontSeason(YEAR_END_START - 1).name, 'christmas');
+  assert.equal(storefrontSeason(YEAR_END_START).name, 'year-end');
+  assert.equal(storefrontSeason(YEAR_END_END).name, 'regular');
 });
 
 test('November 30 retains the campaign until its final millisecond', () => {
@@ -48,7 +49,7 @@ test('December removes all static campaign claims and preserves catalog, checkou
 });
 
 test('January has regular evergreen copy and no Christmas or expired campaign presentation', () => {
-  const result = renderStorefront(html, CHRISTMAS_END);
+  const result = renderStorefront(html, YEAR_END_END);
   assert.match(result, /data-storefront-season="regular"/);
   assert.match(result, /data-storefront-expires-at=""/);
   assert.match(result, /Everyday tech\./);

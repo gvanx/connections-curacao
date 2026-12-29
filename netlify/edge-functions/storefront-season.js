@@ -1,4 +1,4 @@
-import { CHRISTMAS_START, renderStorefront, stampCampaign, stampSeasonalPage, retireHSOCampaign } from '../shared/storefront-season.mjs';
+import { CHRISTMAS_START, storefrontSeason, renderStorefront, stampCampaign, stampSeasonalPage, retireHSOCampaign } from '../shared/storefront-season.mjs';
 import { retireScooterCampaign } from '../shared/scooter-season.mjs';
 
 const NO_STORE = { 'Cache-Control': 'no-store', 'CDN-Cache-Control': 'no-store', 'Netlify-CDN-Cache-Control': 'no-store' };
@@ -13,7 +13,7 @@ const WEEK_THREE_START = Date.parse('2026-12-15T00:00:00-04:00');
 const WEEK_THREE_END = Date.parse('2026-12-22T00:00:00-04:00');
 const redirect = Location => new Response(null, { status: 302, headers: { ...NO_STORE, Location } });
 
-export default async function storefrontSeason(request, context) {
+export default async function handleStorefrontSeason(request, context) {
   if (!['GET', 'HEAD'].includes(request.method)) return;
   // The existing regional gate owns Nigeria routing, regardless of edge ordering.
   if (context.geo?.country?.code === 'NG') return;
@@ -22,6 +22,7 @@ export default async function storefrontSeason(request, context) {
   catch { return new Response('Invalid URL', { status: 400, headers: NO_STORE }); }
   if (CHRISTMAS_LANDING.has(path) || WEEK_TWO.has(path) || WEEK_THREE.has(path)) {
     const now = Date.now();
+    if (storefrontSeason(now).name === 'year-end') return redirect('/#year-end');
     if (CHRISTMAS_LANDING.has(path) && new URL(request.url).searchParams.get('week') !== '1' && now >= WEEK_TWO_START) {
       if (now < WEEK_THREE_START) return redirect('/christmas/week-2/');
       return redirect(now < WEEK_THREE_END ? '/christmas/week-3/' : '/#products');

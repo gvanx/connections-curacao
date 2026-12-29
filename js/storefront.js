@@ -294,7 +294,7 @@
     function cyberMondayActive() {
       // The edge-selected season is authoritative, even with a mis-set visitor clock.
       const season = document.body?.dataset?.storefrontSeason || document.body?.getAttribute?.('data-storefront-season');
-      if (['cyber', 'christmas', 'regular'].includes(season)) return season === 'cyber';
+      if (['cyber', 'christmas', 'year-end', 'regular'].includes(season)) return season === 'cyber';
       return Date.now() < Date.parse('2026-12-01T00:00:00-04:00');
     }
 
@@ -812,12 +812,52 @@
     window.addEventListener('focus', refreshLiveCatalogs);
     window.addEventListener('online', refreshLiveCatalogs);
 
+    // Read only the edge-rendered offers. A tab leaving the campaign is
+    // refreshed by storefront-lifecycle before any order can be placed.
+    function initYearEndDeals() {
+      const prices = new Map();
+      if (document.body?.dataset?.storefrontSeason !== 'year-end') return prices;
+      const section = document.getElementById('year-end');
+      if (!section) return prices;
+      const cards = section.querySelectorAll('[data-offer-name]');
+      for (const card of cards) {
+        const { catalogName, offerPrice } = card.dataset;
+        const price = Number(offerPrice);
+        if (catalogName && Number.isFinite(price) && price > 0) {
+          prices.set(catalogName, { price, limited: !!card.querySelector('.ye-limited') });
+        }
+      }
+      const filters = section.querySelector('.ye-filters');
+      const buttons = filters.querySelectorAll('button');
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+          const group = button.dataset.filter;
+          for (const card of cards) card.hidden = group !== 'All' && card.dataset.brand !== group;
+        });
+      }
+      filters.hidden = false;
+      return prices;
+    }
+
+    function applyYearEndPrices(products, prices) {
+      if (!prices.size) return products;
+      return products.map(product => {
+        const offer = prices.get(product.name);
+        if (!offer || product.suffix || product.hsoModel || product.inquiryOnly ||
+            product.soldOut || !(product.price >= offer.price)) return product;
+        return { ...product, price: offer.price, oldPrice: product.price,
+          limited: offer.limited || product.limited };
+      });
+    }
+
     /* ---- Init ---- */
     document.addEventListener('DOMContentLoaded', async () => {
       try {
+        const yearEndPrices = initYearEndDeals();
         const res = await fetch(`data/products.json?v=${PRODUCTS_DATA_VERSION}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`Products fetch failed: ${res.status}`);
-        BASE_PRODUCTS = GiftCards.mergeCatalog(await res.json());
+        BASE_PRODUCTS = GiftCards.mergeCatalog(applyYearEndPrices(await res.json(), yearEndPrices));
         hsoInventory = await HSOAvailability.fetchInventory(fetch);
         ALL_PRODUCTS = HSOAvailability.projectCatalog(BASE_PRODUCTS, hsoInventory);
         renderCategories(ALL_PRODUCTS);

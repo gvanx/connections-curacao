@@ -1,7 +1,8 @@
 # December 2026 storefront
 
 The main Connections homepage changes to the Christmas tree theme at
-**December 1, 2026, 00:00 Curaçao (04:00 UTC)**. At January 1, 2027, 00:00
+**December 1, 2026, 00:00 Curaçao (04:00 UTC)**. The Year-End Sale replaces
+it on December 29 at local midnight. At January 1, 2027, 00:00
 Curaçao, it returns to the regular storefront. The Netlify edge function uses
 server time; no cron job or deployment at midnight is required.
 
@@ -12,8 +13,13 @@ Monday and Black Friday landing-page URLs redirect to `/#products`. Their JS
 and image assets remain accessible to other pages. Nigeria routing remains
 owned by the existing regional edge function.
 
-This is a presentation transition. `data/products.json` and live HSO prices
-are unchanged. Gift cards continue to use their separate store's current
+The Year-End Sale is on the homepage at `/#year-end`. During the sale the
+weekly specials URLs point there. Edit offers in `js/year-end-content.mjs`.
+All 12 offers support stock inquiries. Only entries with an exact `catalog`
+name apply a temporary price to matching standard homepage cards, filters
+and checkout. Never raise an existing lower price. The A07, S25 FE, iPhone
+13 HSO and unspecified laptop have inquiry-only sale cards. The permanent
+`data/products.json` and live HSO prices are unchanged. Gift cards continue to use their separate store's current
 catalog, with its server date used for pricing.
 
 The lifecycle script refreshes dated pages at their boundary, including tabs
@@ -27,6 +33,7 @@ Source ownership:
 - `netlify/shared/scooter-season.mjs`: scooter campaign expiry with listed prices preserved.
 - `netlify/edge-functions/storefront-season.js`: route selection, expiry redirects and cache headers.
 - `js/christmas-content.mjs`, `css/christmas-theme.css`, `img/christmas-*`: Christmas presentation.
+- `js/year-end-content.mjs`, `css/year-end-theme.css`, `img/year-end-willemstad.webp` for the year-end promotion.
 - `js/storefront-lifecycle.js`: date-bound page refresh and interaction guard.
 - `js/storefront.js`: campaign display/filter gates and gift-card server clock.
 

@@ -14,7 +14,7 @@ const defaultProducts = [
   { name: 'Ordinary phone', category: 'samsung', price: 299, featured: true }
 ];
 
-async function boot({ season, now = END - 1, hash = '#products', products = defaultProducts, inventory, giftCatalog } = {}) {
+async function boot({ season, now = END - 1, hash = '#products', products = defaultProducts, inventory, giftCatalog, saleCards = [] } = {}) {
   let currentNow = now;
   const elements = new Map(), documentEvents = {}, windowEvents = {}, errors = [];
   let pills;
@@ -37,6 +37,16 @@ async function boot({ season, now = END - 1, hash = '#products', products = defa
   });
   const body = element('body');
   if (season) body.dataset.storefrontSeason = season;
+  if (saleCards.length) {
+    const yearEnd = element('#year-end');
+    yearEnd.querySelectorAll = selector => selector === '[data-offer-name]' ? saleCards : [];
+    const buttons = ['All', 'Samsung', 'Apple', 'Laptops'].map(filter => {
+      const button = element('filter:' + filter);
+      button.dataset.filter = filter;
+      return button;
+    });
+    yearEnd.querySelector('.ye-filters').querySelectorAll = () => buttons;
+  }
   const document = {
     hidden: false, body, getElementById: id => element('#' + id), createElement: tag => ({ tagName: tag }),
     querySelector: element, querySelectorAll: selector => selector === '.pf-pill' ? pills : [],
@@ -78,7 +88,7 @@ test('the November 30 campaign retains badges, filters, exact prices and its fea
 test('edge season overrides an incorrect visitor clock in both directions', async () => {
   const cyber = await boot({ season: 'cyber', now: END + 86400000 });
   assert.match(cyber.element('#product-toolbar').innerHTML, /Cyber Monday/);
-  for (const season of ['christmas', 'regular']) {
+  for (const season of ['christmas', 'year-end', 'regular']) {
     const app = await boot({ season, now: END - 86400000 });
     for (const key of ['#product-toolbar', '#product-results', '#deals .container', '#bf-home-spotlight']) {
       assert.doesNotMatch(app.element(key).innerHTML, /Cyber Monday|CYBER MONDAY|badge-black-friday/, key);
@@ -172,4 +182,40 @@ test('the retired campaign scooter link opens the current motor category on arri
   assert.doesNotMatch(app.element('#product-results').innerHTML, /Trophy scooter/);
   await app.hash('#cat-motor');
   assert.match(app.element('#product-results').innerHTML, /data-product-price="3000"/);
+});
+
+test('year-end filters and checkout use the same offers, only for the matched variants', async () => {
+  const { YEAR_END_DEALS } = await import('../js/year-end-content.mjs');
+  const saleCards = [...YEAR_END_DEALS.matchAll(/<article ([^>]+)>([\s\S]*?)<\/article>/g)].map(([, attrs, text]) => ({
+    dataset: {
+      brand: attrs.match(/data-brand="([^"]+)"/)[1],
+      catalogName: attrs.match(/data-catalog-name="([^"]+)"/)?.[1],
+      offerPrice: attrs.match(/data-offer-price="(\d+)"/)[1]
+    },
+    querySelector: selector => selector === '.ye-limited' && text.includes('Limited stock')
+  }));
+  const products = require('../data/products.json').filter(p => ['apple', 'samsung'].includes(p.category));
+  const app = await boot({ season: 'year-end', products, saleCards });
+  for (const [name, total] of [['Samsung', 7], ['Apple', 4], ['Laptops', 1], ['All', 12]]) {
+    const button = app.element('filter:' + name);
+    button.events.click();
+    assert.equal(button.attributes['aria-pressed'], 'true');
+    assert.equal(saleCards.filter(c => !c.hidden).length, total);
+  }
+  const prices = page => new Map([...page.element('#product-results').innerHTML.matchAll(
+    /data-product-name="([^"]+)" data-product-price="(\d+)"/g
+  )].map(([, name, price]) => [decodeURIComponent(name), Number(price)]));
+  const active = prices(app);
+  const normal = prices(await boot({ season: 'regular', products, saleCards }));
+  for (const { dataset: { catalogName, offerPrice } } of saleCards) {
+    if (!catalogName) continue;
+    assert.equal(active.get(catalogName), Number(offerPrice), catalogName);
+    assert.equal(normal.get(catalogName), products.find(p => p.name === catalogName).price);
+  }
+  for (const name of ['Galaxy A07s', 'Galaxy S25 FE 128GB', 'Galaxy S25 FE 256GB', 'Galaxy S26 Ultra 512GB', 'iPhone 18 Pro Max 512GB']) {
+    assert.ok(normal.has(name), name);
+    assert.equal(active.get(name), normal.get(name), name);
+  }
+  const lower = await boot({ season: 'year-end', saleCards, products: [{ name: 'iPhone 17', price: 1900, category: 'apple' }] });
+  assert.equal(prices(lower).get('iPhone 17'), 1900);
 });

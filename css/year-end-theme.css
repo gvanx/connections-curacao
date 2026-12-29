@@ -1,0 +1,232 @@
+/* Curaçao at midnight. Loaded only for the year-end storefront. */
+.year-end-theme {
+  --midnight: #040724;
+  --gold: #ffda82;
+  --bg: #f6f7fb;
+  --text: #0b1534;
+  --text-muted: #505d76;
+  --line: #dfe2eb;
+  --orange: #a44219;
+}
+.year-end-theme #nav {
+  background: var(--midnight);
+  color: #fff;
+  border-color: #ffffff24;
+}
+.year-end-theme .nav-inner { height: 76px; }
+.year-end-theme .nav-links { gap: clamp(12px, 1.6vw, 24px); }
+.year-end-theme .nav-links a { white-space: nowrap; }
+.year-end-theme .nav-mobile-menu { background: var(--midnight); }
+.year-end-theme .nav-contact { border-color: #ffffff60; }
+.year-end-theme .nav-hamburger span { background: #fff; }
+.year-end-theme .logo-dot { background: var(--gold); }
+.year-end-theme #nav .ye-nav,
+.year-end-theme #nav a:hover { color: var(--gold); }
+.year-end-theme :is(#hero, #nav) a:focus-visible,
+.year-end-theme #nav button:focus-visible { outline-color: var(--gold); }
+
+.year-end-theme #hero {
+  background: var(--midnight);
+  color: white;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: 0;
+}
+.ye-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 58%;
+  z-index: -2;
+}
+.ye-copy { padding-block: clamp(36px, 3.6vw, 64px) clamp(44px, 4.1vw, 74px); }
+.ye-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 700 12px/1.4 var(--font-body);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.ye-kicker strong {
+  border: 1px solid #ffda8280;
+  border-radius: 5px;
+  letter-spacing: .065em;
+  padding: 4px 9px;
+}
+.ye-copy h1 {
+  font: 700 clamp(82px, 8.2vw, 124px)/.93 var(--font-display);
+  letter-spacing: -.065em;
+  margin: 22px 0;
+}
+.ye-copy em {
+  display: block;
+  width: fit-content;
+  font: italic 400 1.15em/.91 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.055em;
+  color: var(--gold);
+}
+.ye-lede { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: #e9ecff; }
+.ye-lede strong { color: #fff; }
+.ye-actions, .ye-actions a, .ye-info a, .ye-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.ye-actions { margin-top: 26px; gap: 14px; justify-content: flex-start; }
+.ye-actions a {
+  min-height: 50px;
+  padding: 12px 22px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ye-shop { background: var(--gold); color: var(--midnight); }
+.ye-shop:hover { background: #ffe8ac; }
+.ye-call { border: 1px solid #ffffff70; background: #04072450; }
+.ye-call:hover { border-color: white; background: #ffffff1a; }
+
+#year-end {
+  background: #f6f7fb;
+  padding-block: clamp(32px, 3vw, 50px) 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ye-heading, .ye-foot, .ye-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ye-heading { margin-bottom: 26px; }
+.ye-heading h2 { font-weight: 600; font-size: clamp(32px, 3vw, 42px); }
+.ye-filters { gap: 8px; }
+.ye-filters button {
+  min-height: 42px;
+  background: white;
+  border: 1px solid #d9deea;
+  padding: 8px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 40px;
+}
+.ye-filters button:hover { border-color: var(--text); }
+.ye-filters button[aria-pressed="true"] { color: white; background: var(--text); border-color: var(--text); }
+.ye-grid { display: grid; gap: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ye-card {
+  background: white;
+  border: 1px solid #e3e6ee;
+  border-radius: 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 8px #11193904;
+}
+.ye-photo { position: relative; padding: 34px 6px 14px; }
+.ye-photo img { height: clamp(155px, 14vw, 190px); width: 100%; object-fit: contain; }
+.ye-limited {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #ffe5a8;
+  color: #683b03;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 1;
+}
+.ye-info { display: flex; flex-direction: column; flex: 1; padding: 4px 20px 20px; }
+.ye-brand {
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .105em;
+  color: var(--text-muted);
+}
+.ye-card h3 { margin: 6px 0 8px; font-size: clamp(19px, 1.65vw, 24px); letter-spacing: -.035em; }
+.ye-price { font: 700 32px/1.25 var(--font-display); letter-spacing: -.04em; margin: auto 0 18px; }
+.ye-price small { font-size: .53em; font-weight: 600; letter-spacing: 0; }
+.ye-info a {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #07583f;
+  background: #e6f7ef;
+  border-radius: 10px;
+}
+.ye-info a:hover { background: #cef1e1; }
+.ye-foot { margin-top: 22px; font-size: 14px; color: var(--text-muted); }
+.ye-foot a { color: var(--text); font-weight: 700; }
+.ye-foot a:hover { text-decoration: underline; }
+.ye-share { min-height: 44px; }
+
+@media (max-width: 1190px) {
+  .year-end-theme .nav-inner { gap: 14px; }
+  .year-end-theme .nav-links { gap: 14px; }
+  .ye-scene { object-position: 48% center; }
+  .year-end-theme #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #030520c9 5%, #03052088 38%, transparent 62%);
+  }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+  .year-end-theme .nav-contact { display: none; }
+  .year-end-theme .nav-links { gap: 12px; }
+}
+@media (max-width: 960px) {
+  .ye-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .ye-copy h1 { font-size: 74px; }
+  .ye-actions a { padding: 10px 16px; font-size: 14px; }
+  .ye-filters button { padding-inline: 14px; }
+}
+@media (max-width: 760px) {
+  .year-end-theme .nav-inner { height: 64px; }
+  .year-end-theme #hero::before { content: none; }
+  .ye-copy { text-align: center; padding-block: 28px 0; }
+  .ye-kicker { font-size: 11px; justify-content: center; gap: 10px; }
+  .ye-copy h1 { font-size: clamp(42px, 12.3vw, 78px); margin: 16px 0 14px; }
+  .ye-copy em { display: inline; }
+  .ye-lede { font-size: clamp(14px, 3.6vw, 16px); }
+  .ye-actions { justify-content: center; gap: 10px; margin-top: 20px; }
+  .ye-actions a { padding: 11px 15px; min-height: 46px; }
+  .year-end-theme #hero { display: flex; flex-direction: column-reverse; gap: 0; }
+  .ye-scene {
+    position: static;
+    height: clamp(184px, 55vw, 285px);
+    object-position: right 48%;
+    mask-image: linear-gradient(transparent, #000 23%);
+  }
+  .ye-heading, .ye-foot { flex-direction: column; align-items: flex-start; }
+  .ye-heading { margin-bottom: 16px; }
+  .ye-heading h2 { font-size: 30px; }
+  .ye-filters { gap: 6px; width: 100%; }
+  .ye-filters button { padding: 8px 6px; min-height: 40px; font-size: 13px; flex: auto; }
+  .ye-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ye-card { border-radius: 14px; }
+  .ye-photo { padding-block: 30px 12px; }
+  .ye-photo img { height: clamp(105px, 30vw, 160px); }
+  .ye-info { padding: 4px 10px 12px; }
+  .ye-card h3 { font-size: clamp(16px, 4.15vw, 21px); }
+  .ye-brand { font-size: 10px; letter-spacing: .055em; }
+  .ye-price { font-size: 26px; margin-bottom: 12px; }
+  .ye-limited { font-size: 10px; top: 7px; left: 7px; padding: 3px 8px; }
+  .ye-info a { gap: 6px; font-size: 13px; }
+  .ye-foot { align-items: center; gap: 6px; text-align: center; }
+}
+@media (max-width: 370px) {
+  .ye-actions a { font-size: 12px; gap: 5px; padding-inline: 10px; }
+  .ye-grid { gap: 8px; }
+  .ye-lede { font-size: 13px; }
+  .ye-info { padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
