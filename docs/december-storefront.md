@@ -22,9 +22,9 @@ discount. The Suave QR calculation keeps the existing 3% fee. The sale page
 explains the original-price rule next to the external trade-in link.
 Only entries with an exact `catalog` name apply a temporary price to matching standard homepage cards, filters
 and checkout. Never raise an existing lower price. The A07, S25 FE and
-laptop are separate offers. Set `originalPrice` on each of those offers
-when the regular price is confirmed. Until then, checkout directs Suave
-and trade-in customers to call the store and accepts the other methods.
+laptop are separate offers with confirmed `originalPrice` values of XCG 299,
+1,250 and 599 respectively. A future offer without a confirmed regular
+price directs Suave and trade-in customers to call the store.
 The iPhone 13 HSO picker loads available 128GB devices, uses each unit's
 live price for Suave, keeps the 50% reserve and verifies the selected unit
 again before payment. The permanent

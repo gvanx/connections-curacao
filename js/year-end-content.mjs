@@ -1,17 +1,17 @@
 // Every deal opens checkout. Only exact catalog matches also update regular listings.
 const offers = [
-  { name: 'Galaxy A07', price: 249, image: 'galaxy-a07-model.png' },
+  { name: 'Galaxy A07', price: 249, originalPrice: 299, image: 'galaxy-a07-model.png' },
   { name: 'Galaxy A17', price: 399, image: 'galaxy-a17-model.png', catalog: 'Galaxy A17' },
   { name: 'Galaxy A37', price: 689, image: 'galaxy-a37-model.png', catalog: 'Galaxy A37 5G' },
   { name: 'Galaxy A57', price: 899, image: 'galaxy-a57-model.png', catalog: 'Galaxy A57 5G' },
-  { name: 'Galaxy S25 FE', price: 1049, image: 'galaxy-s25-fe-model.png', limited: true },
+  { name: 'Galaxy S25 FE', price: 1049, originalPrice: 1250, image: 'galaxy-s25-fe-model.png', limited: true },
   { name: 'Galaxy S26 FE', price: 1499, image: 'galaxy-s26-fe-model.png', limited: true, catalog: 'Galaxy S26 FE 256GB' },
   { name: 'Galaxy S26 Ultra', price: 2299, image: 'galaxy-s26-ultra-model.png', catalog: 'Galaxy S26 Ultra' },
   { name: 'iPhone 13', price: 649, image: 'hso-iphone-13-midnight.jpg', detail: 'HSO · Second-hand', hsoModel: 'iphone-13', hsoStorage: '128GB' },
   { name: 'iPhone 16', price: 1699, image: 'iphone-16-model.png', catalog: 'iPhone 16' },
   { name: 'iPhone 17', price: 1989, image: 'iphone-17-model.png', catalog: 'iPhone 17' },
   { name: 'iPhone 18 Pro Max', price: 3099, image: 'iphone-18-pro-pair-transparent.png', catalog: 'iPhone 18 Pro Max 256GB' },
-  { name: 'Laptop', price: 599, image: 'laptop-catalog.webp', detail: 'Ask us for specs' }
+  { name: 'Laptop', price: 599, originalPrice: 599, image: 'laptop-catalog.webp', detail: 'Ask us for specs' }
 ];
 const phone = '59996905151';
 export const YEAR_END_TERMS = 'Suave purchases and trade-ins use the original price.';

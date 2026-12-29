@@ -269,7 +269,7 @@ test('all 12 Buy now buttons open on-site checkout at the advertised price', asy
       assert.equal(typeof options.loadDevices, 'function');
     } else {
       assert.equal(name, offerName);
-      assert.equal(options.originalPrice, null, name);
+      assert.equal(options.originalPrice, { 'Galaxy A07': 299, 'Galaxy S25 FE': 1250, Laptop: 599 }[name], name);
     }
   }
 });

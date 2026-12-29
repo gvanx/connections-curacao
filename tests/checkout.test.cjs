@@ -482,7 +482,27 @@ test('availability requires explicit success and preserves returned failure mess
 });
 
 
-test('standalone sale checkout uses the advertised price and never quotes a sale-price Suave order', async () => {
+test('standalone sale offers use the confirmed prices for Suave and trade-ins', () => {
+  const h = harness();
+  for (const [name, price, originalPrice, quote] of [
+    ['Galaxy A07', 249, 299, '307.97'], ['Galaxy S25 FE', 1049, 1250, '1287.50'], ['Laptop', 599, 599, '616.97']
+  ]) {
+    h.open({ name, price, options: { originalPrice } });
+    const method = h.get('checkout-method');
+    assert.equal(h.api.getCheckoutTotals().total, price);
+    assert.ok(method.children.some(option => option.value === 'suave'));
+    assert.ok(h.get('checkout-sale-terms').textContent.includes('original price of XCG ' + originalPrice.toLocaleString('en-US')));
+    method.value = 'suave';
+    method.fire('change');
+    assert.equal(h.api.getCheckoutTotals().basePrice, originalPrice);
+    assert.equal(h.get('checkout-total').textContent, 'XCG ' + quote);
+    method.value = 'sentoo';
+    method.fire('change');
+    assert.equal(h.api.getCheckoutTotals().total, price);
+  }
+});
+
+test('a future standalone sale without an original price cannot quote Suave at the sale price', async () => {
   const h = harness();
   h.open({ name: 'Galaxy A07', price: 249, options: { originalPrice: null } });
   const methods = h.get('checkout-method');
