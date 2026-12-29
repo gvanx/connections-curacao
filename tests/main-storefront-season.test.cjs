@@ -184,16 +184,29 @@ test('the retired campaign scooter link opens the current motor category on arri
   assert.match(app.element('#product-results').innerHTML, /data-product-price="3000"/);
 });
 
-test('year-end filters and checkout use the same offers, only for the matched variants', async () => {
+async function yearEndCards() {
   const { YEAR_END_DEALS } = await import('../js/year-end-content.mjs');
-  const saleCards = [...YEAR_END_DEALS.matchAll(/<article ([^>]+)>([\s\S]*?)<\/article>/g)].map(([, attrs, text]) => ({
-    dataset: {
-      brand: attrs.match(/data-brand="([^"]+)"/)[1],
-      catalogName: attrs.match(/data-catalog-name="([^"]+)"/)?.[1],
-      offerPrice: attrs.match(/data-offer-price="(\d+)"/)[1]
-    },
-    querySelector: selector => selector === '.ye-limited' && text.includes('Limited stock')
-  }));
+  return [...YEAR_END_DEALS.matchAll(/<article ([^>]+)>([\s\S]*?)<\/article>/g)].map(([, attrs, text]) => {
+    const dataset = Object.fromEntries([...attrs.matchAll(/data-([a-z-]+)="([^"]+)"/g)].map(([, key, value]) =>
+      [key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), value]
+    ));
+    const button = {
+      disabled: true, dataset: {}, attributes: {},
+      setAttribute(key, value) { this.attributes[key] = value; },
+      addEventListener(type, handler) { this[type] = handler; }
+    };
+    return {
+      dataset, button,
+      querySelector(selector) {
+        if (selector === '.ye-buy') return button;
+        return selector === '.ye-limited' && text.includes('Limited stock');
+      }
+    };
+  });
+}
+
+test('year-end filters and catalog discounts apply only to the matched variants', async () => {
+  const saleCards = await yearEndCards();
   const products = require('../data/products.json').filter(p => ['apple', 'samsung'].includes(p.category));
   const app = await boot({ season: 'year-end', products, saleCards });
   for (const [name, total] of [['Samsung', 7], ['Apple', 4], ['Laptops', 1], ['All', 12]]) {
@@ -229,43 +242,78 @@ test('year-end filters and checkout use the same offers, only for the matched va
     assert.ok(normal.has(name), name);
     assert.equal(active.get(name), normal.get(name), name);
   }
-  const lower = await boot({ season: 'year-end', saleCards, products: [{ name: 'iPhone 17', price: 1900, category: 'apple' }] });
+  const lower = await boot({ season: 'year-end', saleCards: await yearEndCards(), products: [{ name: 'iPhone 17', price: 1900, category: 'apple' }] });
   assert.equal(prices(lower).get('iPhone 17'), 1900);
 });
 
-test('Buy now opens checkout only for eligible matched offers and retains WhatsApp orders otherwise', async () => {
-  const { context } = await boot({ season: 'year-end' });
-  const opened = [];
-  context.openCheckout = (name, price, opener, validate, options) => opened.push([name, price, options.originalPrice]);
-  context.document.createElement = tag => ({
-    tag, append(...nodes) { this.nodes = nodes; },
-    setAttribute(key, value) { this[key] = value; },
-    addEventListener(type, handler) { this[type] = handler; }
-  });
+test('all 12 Buy now buttons open on-site checkout at the advertised price', async () => {
   const products = require('../data/products.json');
-  const { YEAR_END_DEALS } = await import('../js/year-end-content.mjs');
-  const offers = new Map();
-  for (const [, price, name] of YEAR_END_DEALS.matchAll(/data-offer-price="(\d+)"[^>]*data-catalog-name="([^"]+)"/g)) {
-    const card = { querySelector: () => ({
-      childNodes: ['Buy now'], replaceWith: button => { card.button = button; }
-    }) };
-    offers.set(name, { card, price: Number(price) });
+  const saleCards = await yearEndCards();
+  const { context } = await boot({ season: 'year-end', products, saleCards });
+  const opened = [];
+  context.openCheckout = (name, price, opener, validate, options) => opened.push({ name, price, opener, options });
+  assert.equal(saleCards.length, 12);
+  assert.equal(saleCards.filter(card => card.dataset.catalogName).length, 8);
+  for (const { dataset: { offerName, catalogName, offerPrice, hsoModel }, button } of saleCards) {
+    assert.equal(button.disabled, false, offerName);
+    button.click();
+    assert.equal(opened.length, 1, offerName);
+    const { name, price, opener, options } = opened.pop();
+    assert.equal(opener, button);
+    assert.equal(price, Number(offerPrice), offerName);
+    if (catalogName) {
+      assert.equal(name, catalogName);
+      assert.equal(options.originalPrice, products.find(p => p.name === catalogName).price, name);
+    } else if (hsoModel) {
+      assert.match(name, /iPhone 13 HSO/);
+      assert.equal(typeof options.loadDevices, 'function');
+    } else {
+      assert.equal(name, offerName);
+      assert.equal(options.originalPrice, null, name);
+    }
   }
-  const saleProducts = context.applyYearEndPrices(products, offers);
-  context.enableYearEndCheckout(offers, saleProducts);
-  assert.equal(offers.size, 8);
-  for (const [name, { card, price }] of offers) {
-    assert.equal(card.button.type, 'button');
-    assert.equal(card.button['aria-haspopup'], 'dialog');
-    assert.deepEqual(card.button.nodes, ['Buy now']);
-    card.button.click();
-    assert.equal(card.button['aria-describedby'], 'ye-terms');
-    assert.deepEqual(opened.pop(), [name, price, products.find(p => p.name === name).price]);
-    delete card.button;
-  }
-  for (const overrides of [{ soldOut: true }, { inquiryOnly: true }, { suffix: 'HSO' },
+});
+
+test('missing and ineligible catalog matches cannot fall back to standalone sale checkout', async () => {
+  const { context } = await boot({ season: 'year-end' });
+  for (const overrides of [null, { soldOut: true }, { inquiryOnly: true }, { suffix: 'HSO' },
     { hsoModel: 'iphone-17' }, { price: 0 }, { price: 2290 }]) {
-    context.enableYearEndCheckout(offers, [{ name: 'iPhone 17', price: 1989, ...overrides }]);
-    assert.equal(offers.get('iPhone 17').card.button, undefined);
+    const card = (await yearEndCards()).find(card => card.dataset.catalogName === 'iPhone 17');
+    const offers = new Map([['iPhone 17', { card, price: 1989 }]]);
+    context.enableYearEndCheckout(offers, overrides ? [{ name: 'iPhone 17', price: 1989, ...overrides }] : []);
+    assert.equal(card.button.disabled, true);
+    assert.equal(card.button.click, undefined);
   }
+});
+
+test('iPhone 13 sale uses priced, available 128GB devices and rechecks the chosen unit before payment', async () => {
+  const saleCards = await yearEndCards();
+  const { context } = await boot({ season: 'year-end', saleCards });
+  context.window.HSOStock = require('../js/hso-stock.js');
+  const unit = { modelId: 'iphone-13', serial: 'REF1', storage: '128GB', color: 'Black', batteryHealth: 93,
+    status: 'available', price: 675, oldPrice: 890, blackFriday: false, category: 'apple' };
+  const inventory = { schemaVersion: 2, models: [{ id: 'iphone-13', name: 'iPhone 13' }], variants: [unit], units: [
+    unit, { ...unit, serial: 'REF2', price: 600 }, { ...unit, serial: 'REF3', status: 'reserved' },
+    { ...unit, serial: 'REF4', storage: '256GB' }, { ...unit, serial: 'REF5', price: null }
+  ] };
+  context.fetch = async () => ({ ok: true, json: async () => structuredClone(inventory) });
+  let loadDevices;
+  context.openCheckout = (name, price, opener, validate, options) => { loadDevices = options.loadDevices; };
+  saleCards.find(card => card.dataset.hsoModel === unit.modelId).button.click();
+  const devices = await loadDevices();
+  assert.equal(devices.length, 2);
+  const chosen = devices.find(device => device.name.includes('REF1'));
+  assert.equal(chosen.price, 649);
+  assert.equal(chosen.originalPrice, 675);
+  assert.equal(devices.find(device => device.name.includes('REF2')).price, 600);
+  assert.equal(await chosen.validateAvailability(), true);
+  for (const change of [{ status: 'sold' }, { serial: 'NEW1' }, { price: 700 }, { batteryHealth: 86 }]) {
+    inventory.units = [{ ...unit, ...change }];
+    assert.match(await chosen.validateAvailability(), /changed|no longer available/);
+  }
+  inventory.units = [];
+  assert.equal((await loadDevices()).length, 0);
+  context.fetch = async () => ({ ok: false });
+  assert.match(await chosen.validateAvailability(), /could not verify/);
+  await assert.rejects(loadDevices(), /unavailable/);
 });

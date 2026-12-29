@@ -1,5 +1,4 @@
-// Render the deals at the edge so the prices and WhatsApp orders work even before
-// the live catalog arrives. Only explicitly matched variants get a checkout price.
+// Every deal opens checkout. Only exact catalog matches also update regular listings.
 const offers = [
   { name: 'Galaxy A07', price: 249, image: 'galaxy-a07-model.png' },
   { name: 'Galaxy A17', price: 399, image: 'galaxy-a17-model.png', catalog: 'Galaxy A17' },
@@ -8,7 +7,7 @@ const offers = [
   { name: 'Galaxy S25 FE', price: 1049, image: 'galaxy-s25-fe-model.png', limited: true },
   { name: 'Galaxy S26 FE', price: 1499, image: 'galaxy-s26-fe-model.png', limited: true, catalog: 'Galaxy S26 FE 256GB' },
   { name: 'Galaxy S26 Ultra', price: 2299, image: 'galaxy-s26-ultra-model.png', catalog: 'Galaxy S26 Ultra' },
-  { name: 'iPhone 13', price: 649, image: 'hso-iphone-13-midnight.jpg', detail: 'HSO · Second-hand' },
+  { name: 'iPhone 13', price: 649, image: 'hso-iphone-13-midnight.jpg', detail: 'HSO · Second-hand', hsoModel: 'iphone-13', hsoStorage: '128GB' },
   { name: 'iPhone 16', price: 1699, image: 'iphone-16-model.png', catalog: 'iPhone 16' },
   { name: 'iPhone 17', price: 1989, image: 'iphone-17-model.png', catalog: 'iPhone 17' },
   { name: 'iPhone 18 Pro Max', price: 3099, image: 'iphone-18-pro-pair-transparent.png', catalog: 'iPhone 18 Pro Max 256GB' },
@@ -23,12 +22,14 @@ const bag = icon('<path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 10V6a4 4 0 0 1 8 0v
 const info = icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/>');
 const share = icon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>');
 
-function card({ name, price, image, limited, detail, catalog }, index) {
+function card({ name, price, image, limited, detail, catalog, hsoModel, hsoStorage, originalPrice }, index) {
   const brand = name.startsWith('Galaxy') ? 'Samsung' : name.startsWith('iPhone') ? 'Apple' : 'Laptops';
   const amount = price.toLocaleString('en-US');
-  const label = name + (name === 'iPhone 13' ? ' (HSO)' : '');
-  const message = encodeURIComponent(`Hi Connections! I’d like to buy the ${label} at the Year-End Sale price of XCG ${amount}. Please help me complete my order.`);
-  return `<article class="ye-card" data-offer-name="${name}" data-offer-price="${price}" data-brand="${brand}"${catalog ? ` data-catalog-name="${catalog}"` : ''}>
+  const label = catalog || (hsoModel ? name + ' HSO' : name);
+  const source = catalog ? ` data-catalog-name="${catalog}"`
+    : hsoModel ? ` data-hso-model="${hsoModel}" data-hso-storage="${hsoStorage}"`
+    : originalPrice ? ` data-original-price="${originalPrice}"` : '';
+  return `<article class="ye-card" data-offer-name="${name}" data-offer-price="${price}" data-brand="${brand}"${source}>
     <div class="ye-photo">
       ${limited ? '<span class="ye-limited">Limited stock</span>' : ''}
       <img src="/img/products/${image}" alt="" loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async">
@@ -37,7 +38,7 @@ function card({ name, price, image, limited, detail, catalog }, index) {
       <p class="ye-brand">${detail || brand}</p>
       <h3>${name}</h3>
       <p class="ye-price"><small>XCG</small> ${amount}</p>
-      <a class="ye-buy" aria-describedby="ye-terms" href="https://wa.me/${phone}?text=${message}" aria-label="Buy now on WhatsApp for ${label} at XCG ${amount}">${bag} Buy now</a>
+      <button type="button" class="ye-buy" aria-describedby="ye-terms" aria-haspopup="dialog" aria-label="Buy now — ${label} at XCG ${amount}" disabled>${bag} Buy now</button>
     </div>
   </article>`;
 }
@@ -55,7 +56,8 @@ export const YEAR_END_HERO = `<section id="hero" aria-labelledby="home-year-end-
   </div>
 </section>`;
 
-export const YEAR_END_DEALS = `<section id="year-end" aria-labelledby="ye-title">
+export const YEAR_END_DEALS = `<script src="/js/hso-stock.js?v=2026-11-25-hso-50pct" defer></script>
+<section id="year-end" aria-labelledby="ye-title">
   <div class="container">
     <div class="ye-heading">
       <h2 id="ye-title">Year-end specials</h2>
@@ -64,6 +66,7 @@ export const YEAR_END_DEALS = `<section id="year-end" aria-labelledby="ye-title"
       </div>
     </div>
     <p class="ye-terms" id="ye-terms">${info} <strong>${YEAR_END_TERMS}</strong></p>
+    <noscript>Enable JavaScript to check out online or call <a href="tel:+${phone}">690 5151</a> to order.</noscript>
     <div class="ye-grid">${offers.map(card).join('\n')}</div>
     <div class="ye-foot">
       <p>OP=OP · Call <a href="tel:+${phone}">690 5151</a> to confirm availability.</p>

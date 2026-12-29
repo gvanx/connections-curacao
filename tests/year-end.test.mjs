@@ -31,7 +31,7 @@ test('homepage, link previews and navigation point to the active specials', () =
   assert.match(sale, /href="tel:\+59996905151"/);
 });
 
-test('all 12 sale cards show the advertised price, local image and Buy now order draft', async () => {
+test('all 12 sale cards render the advertised price, local image and an on-site checkout button', async () => {
   const prices = new Map([
     ['Galaxy A07', 249], ['Galaxy A17', 399], ['Galaxy A37', 689], ['Galaxy A57', 899],
     ['Galaxy S25 FE', 1049], ['Galaxy S26 FE', 1499], ['Galaxy S26 Ultra', 2299],
@@ -50,12 +50,19 @@ test('all 12 sale cards show the advertised price, local image and Buy now order
     assert.ok(visible.includes(name), name);
     assert.ok(visible.includes(formatted), name);
     assert.equal(/Limited stock/i.test(visible), name.endsWith(' FE'), name);
-    const draft = new URL(card.match(/href="(https:\/\/wa\.me\/[^"]+)"/)?.[1]).searchParams.get('text');
     assert.match(visible, /Buy now/);
-    assert.doesNotMatch(card, /Check stock/i);
-    assert.match(card, /aria-label="Buy now on WhatsApp/);
-    assert.match(draft, /like to buy/i);
-    assert.ok(draft.includes(name) && draft.includes(formatted), name);
+    assert.doesNotMatch(card, /Check stock|wa\.me|whatsapp/i, name);
+    const button = card.match(/<button\b[^>]*class="ye-buy"[^>]*>/)?.[0] || '';
+    assert.match(button, /type="button"/, name);
+    assert.match(button, /aria-haspopup="dialog"/, name);
+    assert.match(button, /aria-describedby="ye-terms"/, name);
+    assert.match(button, /\bdisabled\b/, name);
+    const label = button.match(/aria-label="([^"]+)"/)?.[1] || '';
+    assert.ok(label.startsWith('Buy now') && label.includes(name) && label.includes(formatted), name);
+    if (name === 'iPhone 13') {
+      assert.match(card, /data-hso-model="iphone-13"/);
+      assert.match(card, /data-hso-storage="128GB"/);
+    }
     const src = card.match(/<img\b[^>]*\bsrc="([^"]+)"/)?.[1];
     assert.match(src, /^\/?img\//, name);
     const image = await stat(new URL('../' + src.replace(/^\//, ''), import.meta.url));
@@ -81,7 +88,7 @@ test('every Buy now action has the same bag and the pricing rule is visible befo
   assert.ok(sale.indexOf(terms) > 0 && sale.indexOf(terms) < grid);
   assert.ok(sale.includes('Apply your trade-in credit toward the original price of your new device.'));
   assert.ok(decodeURIComponent(sale.match(/href="https:\/\/wa\.me\/\?text=([^"]+)"/)[1]).includes(terms));
-  const icons = [...sale.matchAll(/<a class="ye-buy" aria-describedby="ye-terms"[^>]*>(<svg[^]*?<\/svg>) Buy now<\/a>/g)];
+  const icons = [...sale.matchAll(/<button\b[^>]*class="ye-buy"[^>]*>(<svg[^]*?<\/svg>) Buy now<\/button>/g)];
   assert.equal(icons.length, 12);
   assert.equal(new Set(icons.map(match => match[1])).size, 1);
   assert.ok(icons[0][1].includes('M4 7h16l1 14H3L4 7Z'));

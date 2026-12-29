@@ -33,7 +33,7 @@ function harness() {
     body: element(), activeElement: null, getElementById: get, createElement: element, addEventListener() {},
     querySelector(selector) {
       if (selector === '.checkout-submit') return get('submit');
-      if (selector === '#checkout-sale-terms') return get('checkout-sale-terms');
+      if (selector.startsWith('#checkout-')) return get(selector.slice(1));
       const name = selector.match(/name="([^"]+)"/)?.[1];
       const value = selector.match(/value="([^"]+)"/)?.[1];
       return radios[name]?.find(radio => value ? radio.value === value : radio.checked);
@@ -481,3 +481,89 @@ test('availability requires explicit success and preserves returned failure mess
   }
 });
 
+
+test('standalone sale checkout uses the advertised price and never quotes a sale-price Suave order', async () => {
+  const h = harness();
+  h.open({ name: 'Galaxy A07', price: 249, options: { originalPrice: null } });
+  const methods = h.get('checkout-method');
+  assert.deepEqual(methods.children.map(option => option.value), ['sentoo', 'USDT', 'USDC']);
+  assert.equal(h.get('checkout-sale-terms').hidden, false);
+  assert.match(h.get('checkout-sale-terms').textContent, /original price.*690 5151/);
+  assert.equal(h.get('checkout-total').textContent, 'XCG 249');
+  methods.value = 'suave';
+  methods.fire('change');
+  await h.submit();
+  assert.equal(h.get('submit').disabled, true);
+  assert.equal(h.emails.length, 0);
+  assert.equal(h.popups.length, 0);
+  methods.value = 'sentoo';
+  methods.fire('change');
+  await h.submit();
+  assert.equal(h.popups[0][0], 'https://sentoo.pro/connections-curacao/24900');
+  assert.equal(h.emails[0].product, 'Galaxy A07');
+  h.open({ name: 'Galaxy A17', price: 399, options: { originalPrice: 469 } });
+  assert.ok(methods.children.some(option => option.value === 'suave'));
+  assert.equal(h.get('checkout-total').textContent, 'XCG 399');
+});
+
+test('HSO checkout uses the selected unit, recalculates its 50% reserve and validates that unit', async () => {
+  const h = harness();
+  const checked = [];
+  const devices = ['Black', 'Blue'].map((label, index) => ({
+    label, name: 'iPhone 13 HSO ' + label, price: 649, originalPrice: index ? 699 : 675,
+    validateAvailability: async () => { checked.push(label); return true; }
+  }));
+  const list = deferred();
+  const opening = h.api.openCheckout('iPhone 13 HSO', 649, undefined, undefined, { loadDevices: () => list.promise });
+  assert.equal(h.get('checkout-form').hidden, true);
+  await h.submit();
+  assert.equal(h.popups.length, 0);
+  list.resolve(devices);
+  await opening;
+  assert.equal(h.get('checkout-device-wrap').hidden, false);
+  assert.equal(h.get('checkout-form').hidden, false);
+  assert.match(h.get('checkout-reserve-label').textContent, /50%/);
+  assert.equal(h.get('checkout-product').textContent, devices[0].name);
+  assert.equal(h.get('checkout-total').textContent, 'XCG 649');
+  const picker = h.get('checkout-device');
+  picker.selectedIndex = 1;
+  picker.onchange();
+  assert.equal(h.get('checkout-product').textContent, devices[1].name);
+  assert.match(h.get('checkout-sale-terms').textContent, /699/);
+  const radios = h.context.document.querySelectorAll('input[name="checkout-payment"]');
+  radios.forEach(radio => { radio.checked = radio.value === 'reserve'; });
+  assert.equal(h.api.getCheckoutTotals().paymentAmount, 324.5);
+  h.get('checkout-method').value = 'suave';
+  h.get('checkout-method').fire('change');
+  assert.equal(h.api.getCheckoutTotals().paymentAmount, 349.5);
+  h.get('checkout-name').value = 'Test customer';
+  h.get('checkout-phone').value = '5551234';
+  h.get('checkout-terms').checked = true;
+  await h.submit();
+  assert.deepEqual(checked, ['Blue']);
+  assert.equal(h.emails[0].product, devices[1].name);
+  h.open({ name: 'Laptop', price: 599, options: { originalPrice: null } });
+  assert.equal(h.get('checkout-device-wrap').hidden, true);
+  assert.match(h.get('checkout-reserve-label').textContent, /100/);
+});
+
+test('empty or stale device lookups cannot start payment or change a later checkout', async () => {
+  const h = harness();
+  for (const loadDevices of [async () => [], async () => { throw Error('Offline'); }]) {
+    await h.api.openCheckout('iPhone 13 HSO', 649, undefined, undefined, { loadDevices });
+    assert.equal(h.get('checkout-form').hidden, true);
+    assert.match(h.get('checkout-device-status').textContent, /690 5151/);
+    await h.submit();
+    assert.equal(h.emails.length, 0);
+    assert.equal(h.popups.length, 0);
+  }
+  const list = deferred();
+  const opening = h.api.openCheckout('iPhone 13 HSO', 649, undefined, undefined, { loadDevices: () => list.promise });
+  h.api.closeCheckout();
+  h.open({ name: 'Galaxy A07', price: 249, options: { originalPrice: null } });
+  list.resolve([{ label: 'Blue', name: 'iPhone 13 HSO Blue', price: 649, originalPrice: 675 }]);
+  await opening;
+  assert.equal(h.get('checkout-device-status').hidden, true);
+  assert.equal(h.get('checkout-device-wrap').hidden, true);
+  assert.equal(h.get('checkout-product').textContent, 'Galaxy A07');
+});

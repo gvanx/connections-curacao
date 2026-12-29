@@ -118,6 +118,9 @@
 }
 .ye-terms svg { flex: none; }
 #checkout-sale-terms { font-size: 14px; font-weight: 600; margin-block: 12px; }
+#checkout-device-status { margin-top: 14px; }
+#checkout-device { font-size: 16px; }
+.year-end-theme .checkout-line strong { overflow-wrap: anywhere; }
 .ye-heading h2 { font-weight: 600; font-size: clamp(32px, 3vw, 42px); }
 .ye-filters { gap: 8px; }
 .ye-filters button {
@@ -174,7 +177,8 @@
   background: #e6f7ef;
   border-radius: 10px;
 }
-.ye-buy:hover { background: #cef1e1; }
+.ye-buy:enabled:hover { background: #cef1e1; }
+.ye-buy:disabled { opacity: .65; cursor: default; }
 .ye-foot { margin-top: 22px; font-size: 14px; color: var(--text-muted); }
 .ye-foot a { color: var(--text); font-weight: 700; }
 .ye-foot a:hover { text-decoration: underline; }

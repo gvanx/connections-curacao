@@ -76,6 +76,7 @@ function paymentQuote(total, method) {
   if (method === 'sentoo') return { method, label: 'Sentoo', amount: formatPrice(total), total };
   if (method === 'suave') {
     if (CHECKOUT_CONFIG.suave?.enabled !== true) throw new Error('Suave is currently unavailable. Please choose another payment method.');
+    if (activeCheckout?.originalPrice === null) throw new Error('Call 690 5151 to confirm the original price for Suave.');
     const suaveCents = Math.round(cents * 103 / 100);
     if (!Number.isSafeInteger(suaveCents) || suaveCents < 1) throw new Error('Please check the Suave amount.');
     return { method, label: 'Suave', total, payableTotal: suaveCents / 100,
@@ -94,7 +95,7 @@ function populatePaymentMethods() {
   const sentoo = document.createElement('option');
   sentoo.value = 'sentoo'; sentoo.textContent = 'Sentoo — local bank';
   select.appendChild(sentoo);
-  if (CHECKOUT_CONFIG.suave?.enabled === true) {
+  if (CHECKOUT_CONFIG.suave?.enabled === true && activeCheckout?.originalPrice !== null) {
     const suave = document.createElement('option');
     suave.value = 'suave'; suave.textContent = 'Suave — QR by WhatsApp (+3%)';
     select.appendChild(suave);
@@ -120,10 +121,11 @@ function populatePaymentMethods() {
 function getCheckoutTotals() {
   if (!activeCheckout) return { method: 'sentoo', basePrice: 0, paymentType: 'full', paymentAmount: 0, fee: 0, total: 0, deliveryType: 'pickup' };
   const method = document.getElementById('checkout-method').value;
-  const basePrice = method === 'suave' ? activeCheckout.originalPrice : activeCheckout.price;
+  const basePrice = method === 'suave' ? activeCheckout.originalPrice ?? activeCheckout.price : activeCheckout.price;
   const paymentType = (document.querySelector('input[name="checkout-payment"]:checked') || {}).value || 'full';
   const deliveryType = (document.querySelector('input[name="checkout-delivery"]:checked') || {}).value || 'pickup';
-  const reserveAmount = Number.isFinite(activeCheckout.reserveAmount) && activeCheckout.reserveAmount > 0
+  const reserveAmount = activeCheckout.deviceSelection ? Math.round(basePrice * 50) / 100
+    : Number.isFinite(activeCheckout.reserveAmount) && activeCheckout.reserveAmount > 0
     ? activeCheckout.reserveAmount
     : CHECKOUT_CONFIG.reserveAmount;
   const paymentAmount = paymentType === 'reserve' ? Math.min(reserveAmount, basePrice) : basePrice;
@@ -139,6 +141,13 @@ function updateCheckoutSummary() {
   const typeLabel = paymentType === 'reserve' ? 'Reserve' : 'Full';
 
   document.getElementById('checkout-product').textContent = activeCheckout.name;
+  const saleTerms = document.querySelector('#checkout-sale-terms');
+  if (saleTerms) {
+    saleTerms.hidden = !activeCheckout.sale;
+    saleTerms.textContent = !activeCheckout.sale ? '' : activeCheckout.originalPrice === null
+      ? 'Suave purchases and trade-ins use the original price. Call 690 5151 to confirm it.'
+      : `Suave purchases and trade-ins use the original price of ${formatPrice(activeCheckout.originalPrice)}.`;
+  }
   document.getElementById('checkout-base').textContent = formatPrice(basePrice);
   document.getElementById('checkout-type').textContent = typeLabel;
   document.getElementById('checkout-pay-now').textContent = formatPrice(paymentAmount);
@@ -200,17 +209,21 @@ function openCheckout(name, price, opener = document.activeElement, validateAvai
   document.body.style.overflow = 'hidden';
   activeCheckout?.restoreAvailabilityControls?.();
   const hasOriginalPrice = Number.isFinite(options?.originalPrice) && options.originalPrice >= price;
-  const originalPrice = hasOriginalPrice ? options.originalPrice : price;
-  const saleTerms = document.querySelector('#checkout-sale-terms');
-  if (saleTerms) {
-    saleTerms.hidden = !hasOriginalPrice;
-    saleTerms.textContent = hasOriginalPrice
-      ? `Suave purchases and trade-ins use the original price of ${formatPrice(originalPrice)}.` : '';
-  }
-  activeCheckout = { name, price, originalPrice, validateAvailability, reserveAmount: options?.reserveAmount };
+  // A null original is an advertised sale with no confirmed regular price.
+  // Ordinary listings omit the option and continue to use their listed price.
+  const deviceSelection = typeof options?.loadDevices === 'function';
+  const sale = hasOriginalPrice || options?.originalPrice === null || deviceSelection;
+  const originalPrice = hasOriginalPrice ? options.originalPrice : sale ? null : price;
+  activeCheckout = { name, price, sale, originalPrice, deviceSelection, validateAvailability, reserveAmount: options?.reserveAmount };
   const form = document.getElementById('checkout-form');
   form.reset();
-  form.hidden = false;
+  form.hidden = deviceSelection;
+  const reserveLabel = document.querySelector('#checkout-reserve-label');
+  if (reserveLabel) reserveLabel.textContent = deviceSelection ? 'Reserve (50% downpayment)' : 'Reserve (+XCG 100 downpayment)';
+  const picker = document.querySelector('#checkout-device-wrap');
+  if (picker) picker.hidden = true;
+  const status = document.querySelector('#checkout-device-status');
+  if (status) status.hidden = !deviceSelection;
   const confirmation = document.getElementById('checkout-confirmation');
   confirmation.hidden = true;
   confirmation.replaceChildren();
@@ -222,7 +235,49 @@ function openCheckout(name, price, opener = document.activeElement, validateAvai
 
   overlay.classList.add('visible');
   overlay.removeAttribute('hidden');
+  if (deviceSelection) {
+    document.getElementById('checkout-close').focus();
+    return loadCheckoutDevices(activeCheckout, options.loadDevices);
+  }
   document.getElementById('checkout-name').focus();
+}
+
+async function loadCheckoutDevices(checkout, loadDevices) {
+  const status = document.getElementById('checkout-device-status');
+  const select = document.getElementById('checkout-device');
+  status.textContent = 'Checking available devices…';
+  let devices;
+  try { devices = await loadDevices(); }
+  catch (_) {
+    if (checkout === activeCheckout) status.textContent = 'We couldn’t check availability. Reopen checkout to try again or call 690 5151.';
+    return;
+  }
+  if (checkout !== activeCheckout) return;
+  if (!devices.length) {
+    status.textContent = 'No devices are available online for this offer right now. Call 690 5151 to check in-store availability.';
+    return;
+  }
+  select.replaceChildren();
+  for (const device of devices) {
+    const option = document.createElement('option');
+    option.textContent = device.label;
+    select.appendChild(option);
+  }
+  const chooseDevice = () => {
+    if (checkout !== activeCheckout || checkout.checkingAvailability) return;
+    const { name, price, originalPrice, validateAvailability } = devices[select.selectedIndex];
+    Object.assign(checkout, { name, price, originalPrice, validateAvailability });
+    document.getElementById('checkout-error').textContent = '';
+    updateCheckoutSummary();
+  };
+  select.selectedIndex = 0;
+  select.onchange = chooseDevice;
+  chooseDevice();
+  populatePaymentMethods();
+  status.hidden = true;
+  document.getElementById('checkout-device-wrap').hidden = false;
+  document.getElementById('checkout-form').hidden = false;
+  select.focus();
 }
 
 function lockCheckoutForAvailability(checkout, form) {

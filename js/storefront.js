@@ -828,10 +828,16 @@
       if (!section) return prices;
       const cards = section.querySelectorAll('[data-offer-name]');
       for (const card of cards) {
-        const { catalogName, offerPrice } = card.dataset;
+        const { catalogName, offerName, offerPrice, hsoModel, hsoStorage, originalPrice } = card.dataset;
         const price = Number(offerPrice);
-        if (catalogName && Number.isFinite(price) && price > 0) {
+        if (!Number.isFinite(price) || price <= 0) continue;
+        if (catalogName) {
           prices.set(catalogName, { card, price, limited: !!card.querySelector('.ye-limited') });
+        } else if (offerName) {
+          // These are offers in their own right. Don't substitute a similarly named SKU.
+          const options = { originalPrice: Number(originalPrice) >= price ? Number(originalPrice) : null };
+          if (hsoModel) options.loadDevices = () => yearEndDevices(hsoModel, hsoStorage, price);
+          bindSaleButton(card, hsoModel ? offerName + ' HSO' : offerName, price, options);
         }
       }
       const filters = section.querySelector('.ye-filters');
@@ -847,26 +853,58 @@
       return prices;
     }
 
-    // Leave the WhatsApp order link intact until checkout is ready and the
-    // exact catalog variant is known. HSO devices need individual confirmation.
+    function bindSaleButton(card, name, price, options) {
+      const button = card.querySelector('.ye-buy');
+      if (!button) return;
+      button.setAttribute('aria-label', `Buy now — ${name} at ${formatPrice(price)}`);
+      button.addEventListener('click', () => openCheckout(name, price, button, undefined, options));
+      button.disabled = false;
+    }
+
+    // Select an actual second-hand device and verify that same unit again before payment.
+    async function yearEndDevices(modelId, storage, price) {
+      const stock = window.HSOStock;
+      const inventory = await HSOAvailability.fetchInventory(fetch);
+      if (!stock || !inventory) throw new Error('Stock unavailable');
+      const model = inventory.models.find(item => item.id === modelId);
+      if (!model) return [];
+      return stock.selectUnits(inventory, { model: modelId, storage })
+        .filter(unit => stock.canCheckout(unit, stock.productForUnit(unit)))
+        .sort((a, b) => a.price - b.price)
+        .map(unit => {
+          const name = stock.orderName(model, unit);
+          const salePrice = Math.min(price, unit.price);
+          return {
+            name, price: salePrice, originalPrice: unit.price,
+            label: `${unit.color} · ${unit.storage} · ${stock.batteryText(unit)} · #${unit.serial} · ${formatPrice(salePrice)}`,
+            async validateAvailability() {
+              const latest = await HSOAvailability.fetchInventory(fetch);
+              if (!latest) return 'We could not verify this device’s availability. Please try again before paying.';
+              const current = latest.units.find(item => item.serial === unit.serial);
+              const currentModel = latest.models.find(item => item.id === modelId);
+              if (!currentModel || current?.modelId !== modelId || !stock.canCheckout(current, stock.productForUnit(current)) ||
+                  current.price !== unit.price || stock.orderName(currentModel, current) !== name) {
+                return 'This device changed or is no longer available. Reopen checkout to review available devices.';
+              }
+              return true;
+            }
+          };
+        });
+    }
+
     function enableYearEndCheckout(offers, products) {
       for (const [name, { card, price }] of offers) {
         const product = products.find(p => p.name === name && !p.suffix && !p.hsoModel);
         if (!product || product.inquiryOnly || product.soldOut || !Number.isFinite(product.price) ||
-            product.price <= 0 || product.price > price || isPricePending(product)) continue;
-        const link = card.querySelector('.ye-buy');
-        if (!link) continue;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'ye-buy';
-        button.setAttribute('aria-label', `Buy now — ${name} at ${formatPrice(product.price)}`);
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-describedby', 'ye-terms');
-        button.append(...link.childNodes);
-        button.addEventListener('click', () => openCheckout(name, product.price, button, undefined, {
-          originalPrice: product.yearEndOriginalPrice
-        }));
-        link.replaceWith(button);
+            product.price <= 0 || product.price > price || isPricePending(product)) {
+          const button = card.querySelector('.ye-buy');
+          if (button) {
+            button.textContent = product?.soldOut ? 'Sold out' : 'Unavailable';
+            button.setAttribute('aria-label', `${name} — ${button.textContent}`);
+          }
+          continue;
+        }
+        bindSaleButton(card, name, product.price, { originalPrice: product.yearEndOriginalPrice ?? product.price });
       }
     }
 
@@ -884,10 +922,12 @@
     /* ---- Init ---- */
     document.addEventListener('DOMContentLoaded', async () => {
       try {
+        initCheckoutModal();
         const yearEndPrices = initYearEndDeals();
         const res = await fetch(`data/products.json?v=${PRODUCTS_DATA_VERSION}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`Products fetch failed: ${res.status}`);
         BASE_PRODUCTS = GiftCards.mergeCatalog(applyYearEndPrices(await res.json(), yearEndPrices));
+        enableYearEndCheckout(yearEndPrices, BASE_PRODUCTS);
         hsoInventory = await HSOAvailability.fetchInventory(fetch);
         ALL_PRODUCTS = HSOAvailability.projectCatalog(BASE_PRODUCTS, hsoInventory);
         renderCategories(ALL_PRODUCTS);
@@ -895,8 +935,6 @@
         renderToolbar([...BASE_PRODUCTS, ...ALL_PRODUCTS.filter(product => product.hsoCatalogKey)]);
         syncLiveFilterCounts();
         applyFilters();
-        initCheckoutModal();
-        enableYearEndCheckout(yearEndPrices, ALL_PRODUCTS);
         if (location.hash === '#new-arrivals') openNewArrivals();
         if (['#blackfriday', '#cybermonday'].includes(location.hash)) openProductCategory('blackfriday');
         if (['#blackfriday-electronics', '#cybermonday-electronics'].includes(location.hash)) openProductCategory('blackfriday-electronics');
