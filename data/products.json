@@ -2527,8 +2527,7 @@
       "Display": "Digital battery level"
     },
     "image": "/img/products/baseus-enerfill-fc31-10000mah-45w.jpg",
-    "addedAt": "2026-12-16T17:15:50.023Z",
-    "newArrival": true
+    "addedAt": "2026-12-16T17:15:50.023Z"
   },
   {
     "name": "Baseus Qi2 Magnetic Power Bank",
@@ -2545,8 +2544,7 @@
       "Wireless charging": "Qi2 magnetic"
     },
     "image": "/img/products/baseus-qi2-magnetic-10000mah-22-5w.webp",
-    "addedAt": "2026-12-16T17:15:50.023Z",
-    "newArrival": true
+    "addedAt": "2026-12-16T17:15:50.023Z"
   },
   {
     "name": "Baseus Bipow 2 Power Bank",
@@ -2563,8 +2561,7 @@
       "Display": "Digital battery level"
     },
     "image": "/img/products/baseus-bipow-2-10000mah-20w.webp",
-    "addedAt": "2026-12-16T17:15:50.023Z",
-    "newArrival": true
+    "addedAt": "2026-12-16T17:15:50.023Z"
   },
   {
     "name": "Baseus EnerFill FC11 Power Bank",
@@ -2581,7 +2578,6 @@
       "Display": "Digital battery level"
     },
     "image": "/img/products/baseus-enerfill-fc11-20000mah-22-5w.jpg",
-    "addedAt": "2026-12-16T17:15:50.023Z",
-    "newArrival": true
+    "addedAt": "2026-12-16T17:15:50.023Z"
   }
 ]
